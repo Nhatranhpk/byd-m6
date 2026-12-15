@@ -2,2389 +2,629 @@
 <html lang="vi" class="dark">
 <head>
   <meta charset="UTF-8" />
-  <!-- Tối ưu khung nhìn toàn màn hình chuẩn iPhone 14 Plus (Notch & Home Indicator) -->
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-
-  <!-- Cấu hình PWA chạy độc lập như ứng dụng gốc khi Thêm vào Màn hình chính iOS -->
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="BYD M6 Pro" />
   <meta name="theme-color" content="#06080C" />
-
   <title>BYD M6 Cockpit Pro</title>
-
-  <!-- Apple Touch Icon 180x180 tự động vẽ qua HTML5 Canvas -->
-  <link id="apple-touch-icon" rel="apple-touch-icon" href="" />
-
-  <!-- Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
-
   <style>
-    /* Hệ thống thiết kế Dark Automotive Cockpit UI */
-    :root {
-      --bg-cockpit: #06080C;
-      --bg-surface: #0F131C;
-      --bg-elevated: #161C29;
-      --bg-glass: rgba(12, 16, 24, 0.86);
-      --border-subtle: rgba(255, 255, 255, 0.08);
-      --accent-cyan: #00D2FF;
-      --accent-emerald: #10B981;
-      --accent-amber: #F59E0B;
-      --accent-red: #EF4444;
-      --text-primary: #F8FAFC;
-      --text-secondary: #94A3B8;
-    }
-
-    * {
-      box-sizing: border-box;
-      -webkit-tap-highlight-color: transparent;
-      touch-action: manipulation;
-    }
-
-    html, body {
-      margin: 0;
-      padding: 0;
-      background-color: var(--bg-cockpit);
-      color: var(--text-primary);
-      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Segoe UI", Roboto, sans-serif;
-      -webkit-font-smoothing: antialiased;
-      overscroll-behavior-y: none;
-      min-height: 100vh;
-    }
-
-    /* Header kính mờ tôn trọng vùng tai thỏ iPhone 14 Plus */
-    .cockpit-header {
-      position: sticky;
-      top: 0;
-      z-index: 35;
-      background-color: var(--bg-glass);
-      backdrop-filter: blur(22px);
-      -webkit-backdrop-filter: blur(22px);
-      border-bottom: 0.5px solid var(--border-subtle);
-      padding-top: calc(env(safe-area-inset-top) + 10px);
-      padding-bottom: 10px;
-      padding-left: 16px;
-      padding-right: 16px;
-    }
-
-    /* Thanh Tab Bar dưới đáy tôn trọng vùng Home Indicator */
-    .cockpit-tabbar {
-      position: fixed;
-      bottom: 0;
-      left: 0;
-      right: 0;
-      z-index: 35;
-      background-color: rgba(10, 13, 20, 0.92);
-      backdrop-filter: blur(24px);
-      -webkit-backdrop-filter: blur(24px);
-      border-top: 0.5px solid var(--border-subtle);
-      padding-top: 8px;
-      padding-bottom: calc(env(safe-area-inset-bottom) + 6px);
-      padding-left: 10px;
-      padding-right: 10px;
-    }
-
-    .cockpit-container {
-      max-width: 540px;
-      margin: 0 auto;
-      padding: 14px 16px calc(env(safe-area-inset-bottom) + 98px) 16px;
-    }
-
-    .cockpit-card {
-      background: linear-gradient(180deg, rgba(22, 28, 41, 0.88) 0%, rgba(13, 17, 26, 0.96) 100%);
-      border: 1px solid var(--border-subtle);
-      border-radius: 20px;
-      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.38);
-    }
-
-    /* Cỡ chữ input >= 16px chống Safari iOS tự zoom khi chạm */
-    .cockpit-input {
-      background-color: #090C12;
-      color: #F8FAFC;
-      border: 1px solid rgba(255, 255, 255, 0.12);
-      outline: none;
-      font-size: 16px;
-      transition: border-color 0.2s ease, box-shadow 0.2s ease;
-    }
-
-    .cockpit-input:focus {
-      border-color: var(--accent-cyan);
-      box-shadow: 0 0 0 3px rgba(0, 210, 255, 0.16);
-    }
-
-    .tap-btn {
-      transition: transform 0.14s cubic-bezier(0.2, 0.8, 0.2, 1), background-color 0.2s ease, border-color 0.2s ease;
-    }
-    .tap-btn:active {
-      transform: scale(0.96);
-    }
-
-    .no-scrollbar::-webkit-scrollbar {
-      display: none;
-    }
-    .no-scrollbar {
-      -ms-overflow-style: none;
-      scrollbar-width: none;
-    }
-
-    /* Nút gạt chuẩn iOS */
-    .ios-switch {
-      position: relative;
-      width: 50px;
-      height: 30px;
-      background-color: #252E40;
-      border-radius: 999px;
-      transition: background-color 0.25s ease;
-      cursor: pointer;
-      flex-shrink: 0;
-    }
-    .ios-switch.on {
-      background-color: var(--accent-emerald);
-    }
-    .ios-switch::after {
-      content: '';
-      position: absolute;
-      top: 2px;
-      left: 2px;
-      width: 26px;
-      height: 26px;
-      background-color: #FFFFFF;
-      border-radius: 50%;
-      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.35);
-      transition: transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1);
-    }
-    .ios-switch.on::after {
-      transform: translateX(20px);
-    }
-
-    /* Thanh trượt nhiệt độ & khoảng cách */
-    input[type="range"].cockpit-slider {
-      -webkit-appearance: none;
-      appearance: none;
-      width: 100%;
-      height: 8px;
-      border-radius: 999px;
-      background: linear-gradient(90deg, #00D2FF 0%, #38BDF8 50%, #F59E0B 100%);
-      outline: none;
-    }
-    input[type="range"].cockpit-slider::-webkit-slider-thumb {
-      -webkit-appearance: none;
-      appearance: none;
-      width: 26px;
-      height: 26px;
-      border-radius: 50%;
-      background: #FFFFFF;
-      border: 3px solid #00D2FF;
-      box-shadow: 0 0 12px rgba(0, 210, 255, 0.65);
-      cursor: pointer;
-    }
-
-    /* Nhịp nháy đèn Hazard khẩn cấp đồng bộ thực tế */
-    @keyframes hazardBlink {
-      0%, 48% {
-        opacity: 1;
-        filter: drop-shadow(0 0 10px rgba(245, 158, 11, 0.95));
-      }
-      52%, 100% {
-        opacity: 0.12;
-        filter: none;
-      }
-    }
-    .hazard-blinking {
-      animation: hazardBlink 0.78s infinite;
-    }
-
-    /* Hiệu ứng luồng gió điều hòa trong cabin */
-    @keyframes cabinBreeze {
-      0% { stroke-dashoffset: 48; opacity: 0.35; }
-      50% { opacity: 0.95; }
-      100% { stroke-dashoffset: 0; opacity: 0.35; }
-    }
-    .breeze-flow {
-      stroke-dasharray: 8 8;
-      animation: cabinBreeze 1.5s linear infinite;
-    }
-
-    /* Dynamic Island Toast Notification */
-    .dynamic-toast {
-      position: fixed;
-      top: calc(env(safe-area-inset-top) + 10px);
-      left: 50%;
-      transform: translateX(-50%) translateY(-95px) scale(0.92);
-      background-color: #000000;
-      color: #FFFFFF;
-      border: 1px solid rgba(255, 255, 255, 0.16);
-      padding: 10px 18px;
-      border-radius: 999px;
-      box-shadow: 0 12px 34px rgba(0, 0, 0, 0.72);
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      font-size: 13px;
-      font-weight: 600;
-      z-index: 80;
-      opacity: 0;
-      pointer-events: none;
-      transition: all 0.3s cubic-bezier(0.22, 1, 0.36, 1);
-      white-space: nowrap;
-      max-width: 92vw;
-    }
-    .dynamic-toast.show {
-      transform: translateX(-50%) translateY(0) scale(1);
-      opacity: 1;
-    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; user-select: none; }
+    body { margin: 0; background: #06080C; color: #F8FAFC; font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", sans-serif; padding-bottom: calc(env(safe-area-inset-bottom) + 86px); }
+    button { cursor: pointer; touch-action: manipulation; transition: transform 0.12s ease, opacity 0.15s ease; }
+    button:active { transform: scale(0.95); opacity: 0.85; }
+    input { font-size: 16px !important; user-select: text; }
+    .glass-bar { background: rgba(10, 14, 22, 0.9); backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px); border-color: rgba(255,255,255,0.09); }
+    .card { background: linear-gradient(180deg, #131926 0%, #0C1018 100%); border: 1px solid rgba(255,255,255,0.09); border-radius: 20px; }
+    @keyframes blinkHazard { 0%, 49% { opacity: 1; filter: drop-shadow(0 0 8px #F59E0B); } 50%, 100% { opacity: 0.15; } }
+    .hazard-on { animation: blinkHazard 0.75s infinite; }
   </style>
 </head>
 <body>
 
-  <!-- Thông báo nổi kiểu Dynamic Island -->
-  <div id="dynamic-toast" class="dynamic-toast">
-    <span id="toast-dot" class="w-2.5 h-2.5 rounded-full bg-cyan-400 shrink-0"></span>
-    <span id="toast-text" class="truncate">BYD M6 Cockpit Pro sẵn sàng</span>
-  </div>
-
-  <!-- ==================== HEADER BUỒNG LÁI ==================== -->
-  <header class="cockpit-header">
-    <div class="max-w-[540px] mx-auto flex items-center justify-between gap-2">
-      <div class="min-w-0">
+  <!-- Thanh Header & Thông báo phản hồi tức thì -->
+  <header class="glass-bar sticky top-0 z-30 border-b px-4 pb-2.5" style="padding-top: calc(env(safe-area-inset-top) + 8px);">
+    <div class="max-w-md mx-auto flex items-center justify-between gap-2">
+      <div>
         <div class="flex items-center gap-2">
-          <h1 id="header-car-name" class="text-lg font-bold tracking-tight truncate">BYD M6</h1>
-          <span id="header-plate-badge"
-                class="text-[11px] font-bold px-2 py-0.5 rounded-md tracking-wider shrink-0 border"
-                style="background-color: rgba(255,255,255,0.06); border-color: rgba(255,255,255,0.16); color: #E2E8F0;">
-            30K-688.88
-          </span>
+          <h1 class="text-base font-extrabold tracking-tight">BYD M6</h1>
+          <span id="badge-mode" class="text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-400 border border-emerald-500/30">● Xe thật</span>
         </div>
-        <div class="flex items-center gap-1.5 mt-0.5">
-          <span id="conn-status-dot" class="w-2 h-2 rounded-full bg-amber-400"></span>
-          <p id="conn-status-label" class="text-[11px] font-medium text-slate-400 truncate">
-            Chế độ Mô phỏng (Demo)
-          </p>
-        </div>
+        <p id="status-pill" class="text-xs font-semibold text-cyan-300 mt-0.5 truncate max-w-[235px]">Sẵn sàng điều khiển BYD M6</p>
       </div>
-
-      <div class="flex items-center gap-2 shrink-0">
-        <!-- Huy hiệu Nguồn xe ON/OFF -->
-        <span id="header-power-badge"
-              class="px-2.5 py-1 rounded-full text-[11px] font-extrabold tracking-wide border bg-slate-800/80 border-white/10 text-slate-400">
-          NGUỒN: OFF
-        </span>
-
-        <!-- Nút chuyển nhanh Demo / Xe thật (Zrok) -->
-        <button id="mode-switch-btn"
-                class="tap-btn px-3 py-1.5 rounded-full text-xs font-bold flex items-center gap-1 border"
-                style="background-color: rgba(0, 210, 255, 0.12); border-color: rgba(0, 210, 255, 0.35); color: #00D2FF;">
-          <span id="mode-switch-icon">⚡</span>
-          <span id="mode-switch-text">Demo</span>
-        </button>
+      <div class="flex items-center gap-1.5">
+        <button type="button" onclick="syncCarState()" class="px-2.5 py-1.5 rounded-xl text-xs font-bold bg-white/10 text-slate-200">↻ Đồng bộ</button>
+        <button type="button" onclick="toggleMode()" id="btn-mode" class="px-2.5 py-1.5 rounded-xl text-xs font-bold bg-cyan-500/20 text-cyan-300 border border-cyan-500/35">Live</button>
       </div>
     </div>
   </header>
 
-  <!-- ==================== TAB 1: BUỒNG LÁI CHÍNH ==================== -->
-  <main id="tab-cockpit" class="cockpit-container space-y-4">
+  <main class="max-w-md mx-auto px-4 pt-3 space-y-3.5">
 
-    <!-- 1. Thanh Thông số Pin, Quãng đường & Nhiệt độ Cabin -->
-    <section class="cockpit-card p-4 space-y-3">
-      <div class="flex items-center justify-between gap-3">
-        <div class="space-y-1">
+    <!-- ==================== TAB 1: BUỒNG LÁI ==================== -->
+    <section id="view-cockpit" class="space-y-3.5">
+      <!-- Thẻ Pin, Quãng đường & ODO thật -->
+      <div class="card p-4 flex items-center justify-between">
+        <div>
           <div class="flex items-baseline gap-2">
-            <span id="battery-pct-text" class="text-3xl font-extrabold tracking-tight tabular-nums text-white">84%</span>
-            <span id="range-km-text" class="text-sm font-bold text-emerald-400 tabular-nums">~352 km</span>
-            <button id="btn-sync-vehicle-state" type="button"
-                    class="tap-btn ml-1 px-2 py-0.5 rounded-lg text-[10px] font-extrabold bg-white/10 text-cyan-300 border border-white/10">
-              ↻ Đồng bộ xe
-            </button>
+            <span id="txt-soc" class="text-3xl font-extrabold text-white tabular-nums">99%</span>
+            <span id="txt-range" class="text-sm font-bold text-emerald-400 tabular-nums">417 km</span>
           </div>
-          <p class="text-xs font-medium text-slate-400 flex items-center gap-1.5">
-            <span class="text-emerald-400">●</span> Pin Blade LFP • Sẵn sàng vận hành
-          </p>
+          <p id="txt-odo" class="text-xs text-slate-400 mt-0.5">ODO: 28,078 km • Pin Blade LFP</p>
         </div>
+        <div class="text-right space-y-1">
+          <span id="badge-lock" class="inline-block px-2.5 py-1 rounded-full text-xs font-extrabold bg-emerald-500/15 text-emerald-400 border border-emerald-500/30">🔒 Đã khoá</span>
+          <p id="txt-win-sum" class="text-[11px] font-semibold text-slate-400">4 Kính: Kín 0%</p>
+        </div>
+      </div>
 
-        <div class="flex items-center gap-2 text-right">
-          <div class="px-3 py-2 rounded-xl border border-white/5 bg-black/35">
-            <p class="text-[10px] uppercase tracking-wider text-slate-400 font-semibold">Cabin</p>
-            <p id="cabin-temp-text" class="text-base font-bold text-cyan-400 tabular-nums">31°C</p>
+      <!-- Sơ đồ trực quan BYD M6 màu trắng + 4 lốp + 4 kính + đèn Hazard -->
+      <div class="card p-3.5 relative">
+        <div class="grid grid-cols-3 items-center gap-1">
+          <!-- Cột trái: Lốp & Kính bên trái -->
+          <div class="space-y-4 text-[11px]">
+            <div class="p-2 rounded-xl bg-black/40 border border-white/10">
+              <p class="text-slate-400">Trước Trái (FL)</p>
+              <p id="tyre-fl" class="font-bold text-cyan-300">35.5 PSI • 31°C</p>
+              <p id="win-fl" class="font-extrabold text-emerald-400 mt-0.5">Kính: 0%</p>
+            </div>
+            <div class="p-2 rounded-xl bg-black/40 border border-white/10">
+              <p class="text-slate-400">Sau Trái (RL)</p>
+              <p id="tyre-rl" class="font-bold text-cyan-300">35.5 PSI • 30°C</p>
+              <p id="win-rl" class="font-extrabold text-emerald-400 mt-0.5">Kính: 0%</p>
+            </div>
           </div>
-          <div class="px-3 py-2 rounded-xl border border-white/5 bg-black/35">
-            <p class="text-[10px] uppercase tracking-wider text-slate-400 font-semibold">Ngoài trời</p>
-            <p id="outdoor-temp-text" class="text-base font-bold text-slate-200 tabular-nums">35°C</p>
+
+          <!-- Trung tâm: SVG MPV BYD M6 Trắng (Không cửa sổ trời) -->
+          <div class="flex justify-center">
+            <svg viewBox="0 0 140 240" class="w-32 h-52">
+              <rect x="14" y="42" width="8" height="28" rx="3" fill="#334155"/>
+              <rect x="118" y="42" width="8" height="28" rx="3" fill="#334155"/>
+              <rect x="14" y="166" width="8" height="28" rx="3" fill="#334155"/>
+              <rect x="118" y="166" width="8" height="28" rx="3" fill="#334155"/>
+              <path d="M26,22 C40,10 100,10 114,22 L120,44 L120,204 C120,218 108,226 70,226 C32,226 20,218 20,204 L20,44 Z" fill="#F8FAFC" stroke="#94A3B8" stroke-width="2"/>
+              <path d="M32,54 L108,54 L102,82 L38,82 Z" fill="#0F172A"/>
+              <rect x="38" y="88" width="64" height="92" rx="10" fill="#F1F5F9" stroke="#CBD5E1" stroke-width="1.5"/>
+              <text x="70" y="138" text-anchor="middle" fill="#475569" font-size="11" font-weight="800">BYD M6</text>
+              <path d="M38,186 L102,186 L108,208 C88,214 52,214 32,208 Z" fill="#0F172A"/>
+              <path d="M26,216 Q70,223 114,216" fill="none" stroke="#EF4444" stroke-width="3" stroke-linecap="round"/>
+              <!-- 4 Đèn Hazard góc xe -->
+              <g id="svg-hazard" class="opacity-15">
+                <circle cx="24" cy="22" r="6" fill="#F59E0B"/>
+                <circle cx="116" cy="22" r="6" fill="#F59E0B"/>
+                <circle cx="24" cy="212" r="6" fill="#F59E0B"/>
+                <circle cx="116" cy="212" r="6" fill="#F59E0B"/>
+              </g>
+            </svg>
+          </div>
+
+          <!-- Cột phải: Lốp & Kính bên phải -->
+          <div class="space-y-4 text-[11px] text-right">
+            <div class="p-2 rounded-xl bg-black/40 border border-white/10">
+              <p class="text-slate-400">Trước Phải (FR)</p>
+              <p id="tyre-fr" class="font-bold text-cyan-300">35.5 PSI • 30°C</p>
+              <p id="win-fr" class="font-extrabold text-emerald-400 mt-0.5">Kính: 0%</p>
+            </div>
+            <div class="p-2 rounded-xl bg-black/40 border border-white/10">
+              <p class="text-slate-400">Sau Phải (RR)</p>
+              <p id="tyre-rr" class="font-bold text-cyan-300">35.1 PSI • 30°C</p>
+              <p id="win-rr" class="font-extrabold text-emerald-400 mt-0.5">Kính: 0%</p>
+            </div>
           </div>
         </div>
       </div>
 
-      <div class="w-full h-2.5 rounded-full bg-slate-800/90 overflow-hidden p-0.5 border border-white/5">
-        <div id="battery-bar-fill" class="h-full rounded-full transition-all duration-500"
-             style="width: 84%; background: linear-gradient(90deg, #10B981, #00D2FF);"></div>
-      </div>
-    </section>
-
-    <!-- 2. Sơ đồ Trực quan Xe BYD M6 Màu Trắng (Nhìn từ trên xuống) -->
-    <section class="cockpit-card p-4 relative overflow-hidden">
-      <!-- Dải trạng thái Khoá cửa & Nguồn xe -->
-      <div class="flex items-center justify-between gap-2 text-xs mb-1">
-        <span id="vehicle-lock-badge"
-              class="px-2.5 py-1 rounded-full font-bold flex items-center gap-1.5 bg-emerald-500/15 text-emerald-400 border border-emerald-500/30">
-          🔒 Đã khoá cửa
-        </span>
-        <span id="vehicle-summary-badge" class="text-slate-400 font-semibold truncate">
-          4 Kính: Kín 0% • A/C: Tắt
-        </span>
-      </div>
-
-      <!-- Khung sân khấu chứa SVG chiếc BYD M6 Trắng & 4 chỉ báo kính cửa sổ -->
-      <div class="relative w-full max-w-[360px] mx-auto my-1 select-none" style="height: 310px;">
-
-        <!-- Kính Trước Trái (FL) -->
-        <div class="absolute left-1 top-14 z-10 px-2.5 py-1.5 rounded-xl border border-white/10 bg-slate-900/90 backdrop-blur-xs">
-          <p class="text-[10px] font-semibold text-slate-400">Kính Trước Trái</p>
-          <p id="win-fl-label" class="text-xs font-extrabold tabular-nums text-emerald-400">Kín 0%</p>
-        </div>
-
-        <!-- Kính Trước Phải (FR) -->
-        <div class="absolute right-1 top-14 z-10 px-2.5 py-1.5 rounded-xl border border-white/10 bg-slate-900/90 backdrop-blur-xs text-right">
-          <p class="text-[10px] font-semibold text-slate-400">Kính Trước Phải</p>
-          <p id="win-fr-label" class="text-xs font-extrabold tabular-nums text-emerald-400">Kín 0%</p>
-        </div>
-
-        <!-- Kính Sau Trái (RL) -->
-        <div class="absolute left-1 bottom-12 z-10 px-2.5 py-1.5 rounded-xl border border-white/10 bg-slate-900/90 backdrop-blur-xs">
-          <p class="text-[10px] font-semibold text-slate-400">Kính Sau Trái</p>
-          <p id="win-rl-label" class="text-xs font-extrabold tabular-nums text-emerald-400">Kín 0%</p>
-        </div>
-
-        <!-- Kính Sau Phải (RR) -->
-        <div class="absolute right-1 bottom-12 z-10 px-2.5 py-1.5 rounded-xl border border-white/10 bg-slate-900/90 backdrop-blur-xs text-right">
-          <p class="text-[10px] font-semibold text-slate-400">Kính Sau Phải</p>
-          <p id="win-rr-label" class="text-xs font-extrabold tabular-nums text-emerald-400">Kín 0%</p>
-        </div>
-
-        <!-- SVG Chiếc MPV BYD M6 Màu Trắng Nhìn Từ Trên Xuống (Không cửa sổ trời) -->
-        <svg viewBox="0 0 260 320" class="w-full h-full mx-auto overflow-visible">
-          <defs>
-            <!-- Sơn trắng ngọc trai Pearl White -->
-            <linearGradient id="m6WhiteBody" x1="0%" y1="0%" x2="100%" y2="0%">
-              <stop offset="0%" stop-color="#CBD5E1" />
-              <stop offset="18%" stop-color="#F8FAFC" />
-              <stop offset="50%" stop-color="#FFFFFF" />
-              <stop offset="82%" stop-color="#F8FAFC" />
-              <stop offset="100%" stop-color="#CBD5E1" />
-            </linearGradient>
-
-            <!-- Kính lái & Kính hậu tối màu -->
-            <linearGradient id="m6Glass" x1="0%" y1="0%" x2="0%" y2="100%">
-              <stop offset="0%" stop-color="#0F172A" />
-              <stop offset="50%" stop-color="#1E293B" />
-              <stop offset="100%" stop-color="#090D16" />
-            </linearGradient>
-          </defs>
-
-          <!-- Vòng hào quang nền dưới gầm xe (đổi màu xanh Cyan khi bật nguồn xe) -->
-          <ellipse id="svg-underbody-glow" cx="130" cy="162" rx="70" ry="126" fill="rgba(148, 163, 184, 0.05)" />
-
-          <!-- 4 Bánh xe -->
-          <rect x="68" y="68" width="10" height="36" rx="4" fill="#1E293B" />
-          <rect x="182" y="68" width="10" height="36" rx="4" fill="#1E293B" />
-          <rect x="68" y="216" width="10" height="36" rx="4" fill="#1E293B" />
-          <rect x="182" y="216" width="10" height="36" rx="4" fill="#1E293B" />
-
-          <!-- Gương chiếu hậu 2 bên -->
-          <path d="M74,95 L56,102 L58,112 L74,108 Z" fill="#F1F5F9" stroke="#94A3B8" stroke-width="1" />
-          <path d="M186,95 L204,102 L202,112 L186,108 Z" fill="#F1F5F9" stroke="#94A3B8" stroke-width="1" />
-
-          <!-- Thân xe MPV BYD M6 dáng trường rộng rãi -->
-          <path d="M82,42 
-                   C96,28 164,28 178,42 
-                   L186,66 
-                   L186,258 
-                   C186,274 174,282 130,282 
-                   C86,282 74,274 74,258 
-                   L74,66 Z" 
-                fill="url(#m6WhiteBody)" stroke="#94A3B8" stroke-width="1.5" />
-
-          <!-- Nắp capo trước -->
-          <path d="M88,46 C105,36 155,36 172,46 L168,84 L92,84 Z" fill="none" stroke="#CBD5E1" stroke-width="1.2" />
-          <text x="130" y="56" text-anchor="middle" fill="#64748B" font-size="8" font-weight="800" letter-spacing="2">BYD M6</text>
-
-          <!-- Kính chắn gió trước -->
-          <path d="M88,82 L172,82 L166,116 L94,116 Z" fill="url(#m6Glass)" stroke="#334155" stroke-width="1" />
-
-          <!-- Mui xe liền khối màu trắng (Thiết kế bản tiêu chuẩn không cửa sổ trời) -->
-          <rect x="94" y="122" width="72" height="114" rx="12" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="1.2" />
-          <line x1="108" y1="126" x2="108" y2="232" stroke="#E2E8F0" stroke-width="1" />
-          <line x1="152" y1="126" x2="152" y2="232" stroke="#E2E8F0" stroke-width="1" />
-
-          <!-- Hiệu ứng luồng gió điều hòa xanh dương khi bật A/C -->
-          <g id="svg-ac-airflow" class="hidden">
-            <path d="M108,118 C104,145 112,175 106,215" fill="none" stroke="#00D2FF" stroke-width="2.5" stroke-linecap="round" class="breeze-flow" />
-            <path d="M130,115 C130,150 130,180 130,222" fill="none" stroke="#38BDF8" stroke-width="2.5" stroke-linecap="round" class="breeze-flow" />
-            <path d="M152,118 C156,145 148,175 154,215" fill="none" stroke="#00D2FF" stroke-width="2.5" stroke-linecap="round" class="breeze-flow" />
-          </g>
-
-          <!-- Kính hậu phía sau -->
-          <path d="M94,242 L166,242 L172,264 C150,270 110,270 88,264 Z" fill="url(#m6Glass)" stroke="#334155" stroke-width="1" />
-
-          <!-- Dải đèn hậu LED xuyên suốt -->
-          <path d="M82,271 Q130,279 178,271" fill="none" stroke="#EF4444" stroke-width="3" stroke-linecap="round" />
-
-          <!-- Đèn pha ban ngày DRL -->
-          <path d="M81,44 L96,39" stroke="#38BDF8" stroke-width="2.5" stroke-linecap="round" />
-          <path d="M179,44 L164,39" stroke="#38BDF8" stroke-width="2.5" stroke-linecap="round" />
-
-          <!-- 4 Thanh hiển thị độ mở kính cửa sổ FL, FR, RL, RR -->
-          <line id="svg-win-fl" x1="71" y1="114" x2="71" y2="162" stroke="#334155" stroke-width="3.5" stroke-linecap="round" />
-          <line id="svg-win-fr" x1="189" y1="114" x2="189" y2="162" stroke="#334155" stroke-width="3.5" stroke-linecap="round" />
-          <line id="svg-win-rl" x1="71" y1="175" x2="71" y2="223" stroke="#334155" stroke-width="3.5" stroke-linecap="round" />
-          <line id="svg-win-rr" x1="189" y1="175" x2="189" y2="223" stroke="#334155" stroke-width="3.5" stroke-linecap="round" />
-
-          <!-- 4 Đèn xi-nhan góc xe (Nhấp nháy đồng bộ khi bật Đèn Hazard khẩn cấp) -->
-          <g id="svg-hazard-lights" class="opacity-15">
-            <!-- Góc Trước Trái -->
-            <circle cx="77" cy="43" r="6" fill="#F59E0B" />
-            <path d="M77,43 L56,24" stroke="#F59E0B" stroke-width="2.5" stroke-linecap="round" />
-            <!-- Góc Trước Phải -->
-            <circle cx="183" cy="43" r="6" fill="#F59E0B" />
-            <path d="M183,43 L204,24" stroke="#F59E0B" stroke-width="2.5" stroke-linecap="round" />
-            <!-- Góc Sau Trái -->
-            <circle cx="78" cy="268" r="6" fill="#F59E0B" />
-            <path d="M78,268 L56,288" stroke="#F59E0B" stroke-width="2.5" stroke-linecap="round" />
-            <!-- Góc Sau Phải -->
-            <circle cx="182" cy="268" r="6" fill="#F59E0B" />
-            <path d="M182,268 L204,288" stroke="#F59E0B" stroke-width="2.5" stroke-linecap="round" />
-          </g>
-        </svg>
-      </div>
-    </section>
-
-    <!-- 3. NÚT MỘT CHẠM NỔI BẬT NHẤT Ở TRUNG TÂM: THOÁT NHIỆT 5 PHÚT & TỰ TẮT NGUỒN -->
-    <section class="cockpit-card p-4 space-y-3 border-2 relative overflow-hidden"
-             style="border-color: rgba(0, 210, 255, 0.45); background: linear-gradient(145deg, rgba(0, 210, 255, 0.12) 0%, rgba(15, 19, 28, 0.98) 65%);">
-      <div class="flex items-start justify-between gap-2">
+      <!-- NÚT MỘT CHẠM TRUNG TÂM: THOÁT NHIỆT 5 PHÚT -->
+      <div class="card p-4 space-y-3 border-cyan-500/40" style="background: linear-gradient(145deg, rgba(0,210,255,0.14), #0D111A 70%);">
         <div>
-          <span class="inline-flex items-center gap-1 text-[10px] font-extrabold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-cyan-500/20 text-cyan-300 border border-cyan-500/30">
-            ⚡ Kịch bản Một Chạm Ưu Tiên
-          </span>
-          <h2 class="text-base font-extrabold text-white mt-1.5 leading-snug">
-            Bật nguồn • Bật điều hoà • Mở 4 cửa sổ 20% (5 phút)
-          </h2>
-          <p class="text-xs text-slate-400 mt-0.5">
-            Tự động làm mát cabin và thoát khí nóng, sau 5 phút tự đóng kín kính, tắt A/C và tắt nguồn xe.
-          </p>
-        </div>
-      </div>
-
-      <!-- Thanh tiến trình 3 bước tuần tự & Đồng hồ đếm ngược 05:00 -->
-      <div id="macro5m-active-panel" class="hidden p-3.5 rounded-2xl bg-black/50 border border-cyan-500/35 space-y-3">
-        <!-- 3 bước thực thi -->
-        <div class="grid grid-cols-3 gap-1.5 text-center text-[11px] font-bold">
-          <div id="macro-step-1" class="py-1.5 px-1 rounded-lg bg-white/5 text-slate-400 border border-white/5">
-            1. Bật nguồn
-          </div>
-          <div id="macro-step-2" class="py-1.5 px-1 rounded-lg bg-white/5 text-slate-400 border border-white/5">
-            2. A/C 22°C
-          </div>
-          <div id="macro-step-3" class="py-1.5 px-1 rounded-lg bg-white/5 text-slate-400 border border-white/5">
-            3. Kính 20%
-          </div>
+          <span class="text-[10px] font-extrabold uppercase tracking-wider px-2 py-0.5 rounded-full bg-cyan-500/20 text-cyan-300">⚡ Kịch bản 1 chạm ưu tiên</span>
+          <h2 class="text-sm font-extrabold text-white mt-1.5">Bật nguồn • Điều hoà 22°C • Mở 4 cửa sổ 20% (5 phút)</h2>
+          <p class="text-xs text-slate-400 mt-0.5">Hết 5 phút tự đóng kín 4 kính, tắt A/C và tắt nguồn xe.</p>
         </div>
 
-        <!-- Đồng hồ đếm ngược 05:00 + Nút +5 phút & Tắt ngay -->
-        <div class="flex items-center justify-between gap-2 pt-1">
+        <div id="macro-timer-box" class="hidden p-3 rounded-2xl bg-black/55 border border-cyan-500/40 flex items-center justify-between">
           <div>
-            <p class="text-[10px] uppercase tracking-wider text-cyan-300 font-bold">Tự tắt nguồn sau</p>
-            <p id="macro5m-countdown-text" class="text-3xl font-extrabold text-white tabular-nums tracking-tight">05:00</p>
+            <p class="text-[10px] font-bold uppercase text-cyan-300">Tự tắt nguồn sau</p>
+            <p id="macro-countdown" class="text-2xl font-extrabold text-white tabular-nums">05:00</p>
           </div>
-
-          <div class="flex items-center gap-2">
-            <button id="btn-macro5m-extend" type="button"
-                    class="tap-btn px-3 py-2.5 rounded-xl text-xs font-extrabold bg-cyan-500/20 text-cyan-300 border border-cyan-500/40">
-              +5 phút
-            </button>
-            <button id="btn-macro5m-stop" type="button"
-                    class="tap-btn px-3.5 py-2.5 rounded-xl text-xs font-extrabold bg-red-500 text-white shadow-sm">
-              Tắt ngay
-            </button>
+          <div class="flex gap-2">
+            <button type="button" onclick="extendMacro5m()" class="px-3 py-2 rounded-xl text-xs font-extrabold bg-cyan-500/20 text-cyan-300 border border-cyan-500/40">+5 phút</button>
+            <button type="button" onclick="stopMacro5m(false)" class="px-3 py-2 rounded-xl text-xs font-extrabold bg-red-500 text-white">Tắt ngay</button>
           </div>
         </div>
-      </div>
 
-      <!-- Nút kích hoạt chính -->
-      <button id="btn-macro5m-start" type="button"
-              class="tap-btn w-full py-3.5 px-4 rounded-2xl font-extrabold text-sm text-slate-950 flex items-center justify-center gap-2 shadow-lg"
-              style="background: linear-gradient(90deg, #00D2FF 0%, #38BDF8 100%);">
-        <span>🚀 Kích hoạt Thoát nhiệt 5 phút</span>
-      </button>
-    </section>
-
-    <!-- 4. Cụm Điều khiển Nhanh & Đèn Hazard Khẩn Cấp -->
-    <section class="grid grid-cols-2 gap-3">
-      <!-- Nút ĐÈN HAZARD KHẨN CẤP nổi bật -->
-      <button id="btn-hazard-toggle" type="button"
-              class="tap-btn cockpit-card p-4 flex flex-col items-start justify-between gap-3 text-left border"
-              style="border-color: rgba(245, 158, 11, 0.35);">
-        <div id="hazard-icon-box"
-             class="w-11 h-11 rounded-2xl flex items-center justify-center text-xl bg-amber-500/15 text-amber-400 border border-amber-500/30">
-          ⚠️
-        </div>
-        <div>
-          <p id="hazard-btn-title" class="text-sm font-extrabold text-white">Đèn Hazard: Tắt</p>
-          <p id="hazard-btn-sub" class="text-[11px] text-slate-400 mt-0.5">Cảnh báo khẩn cấp</p>
-        </div>
-      </button>
-
-      <!-- Nút Bật / Tắt NGUỒN XE (Power ON/OFF) -->
-      <button id="btn-power-toggle" type="button"
-              class="tap-btn cockpit-card p-4 flex flex-col items-start justify-between gap-3 text-left border"
-              style="border-color: var(--border-subtle);">
-        <div id="power-icon-box"
-             class="w-11 h-11 rounded-2xl flex items-center justify-center text-xl bg-slate-800 text-slate-300 border border-white/10">
-          ⏻
-        </div>
-        <div>
-          <p id="power-btn-title" class="text-sm font-extrabold text-white">Nguồn xe: Tắt</p>
-          <p id="power-btn-sub" class="text-[11px] text-slate-400 mt-0.5">Khởi động hệ thống</p>
-        </div>
-      </button>
-
-      <!-- Nút Khoá / Mở khoá cửa -->
-      <button id="btn-lock-toggle" type="button"
-              class="tap-btn cockpit-card p-4 flex flex-col items-start justify-between gap-3 text-left border"
-              style="border-color: rgba(16, 185, 129, 0.35);">
-        <div id="lock-icon-box"
-             class="w-11 h-11 rounded-2xl flex items-center justify-center text-xl bg-emerald-500/15 text-emerald-400">
-          🔒
-        </div>
-        <div>
-          <p id="lock-btn-title" class="text-sm font-extrabold text-white">Đã khoá cửa</p>
-          <p id="lock-btn-sub" class="text-[11px] text-slate-400 mt-0.5">Chạm để mở khoá</p>
-        </div>
-      </button>
-
-      <!-- Nút Bật / Tắt Điều hoà A/C -->
-      <button id="btn-ac-toggle" type="button"
-              class="tap-btn cockpit-card p-4 flex flex-col items-start justify-between gap-3 text-left border"
-              style="border-color: var(--border-subtle);">
-        <div id="ac-icon-box"
-             class="w-11 h-11 rounded-2xl flex items-center justify-center text-xl bg-cyan-500/15 text-cyan-400">
-          ❄️
-        </div>
-        <div>
-          <p id="ac-btn-title" class="text-sm font-extrabold text-white">Điều hoà: Tắt</p>
-          <p id="ac-btn-sub" class="text-[11px] text-slate-400 mt-0.5">Làm mát từ xa</p>
-        </div>
-      </button>
-    </section>
-
-    <!-- 5. Bảng chỉnh Nhiệt độ Điều hoà (18°C - 28°C) -->
-    <section class="cockpit-card p-4 space-y-3">
-      <div class="flex items-center justify-between">
-        <div>
-          <span class="text-[11px] font-bold uppercase tracking-wider text-cyan-400">Nhiệt độ điều hoà A/C</span>
-          <p class="text-xs text-slate-400 mt-0.5">Tự động bật A/C khi kéo thanh nhiệt độ</p>
-        </div>
-        <span id="ac-temp-display" class="text-2xl font-extrabold text-cyan-400 tabular-nums">22°C</span>
-      </div>
-
-      <input id="ac-temp-slider" type="range" min="18" max="28" step="0.5" value="22" class="cockpit-slider" />
-      <div class="flex justify-between text-[11px] font-semibold text-slate-400">
-        <span>18°C</span>
-        <span>22°C (Khuyên dùng)</span>
-        <span>28°C</span>
-      </div>
-    </section>
-
-    <!-- 6. Cụm Điều chỉnh 4 Kính Cửa Sổ (Kín 0%, Hé 20%, Mở 50% & Từng kính) -->
-    <section class="cockpit-card p-4 space-y-3.5">
-      <div class="flex items-center justify-between">
-        <div>
-          <h3 class="text-sm font-bold text-white">🪟 Điều khiển 4 kính cửa sổ</h3>
-          <p class="text-[11px] text-slate-400">Chỉnh đồng loạt cả 4 kính hoặc từng vị trí</p>
-        </div>
-      </div>
-
-      <!-- 3 nút preset cả 4 kính -->
-      <div class="grid grid-cols-3 gap-2">
-        <button type="button" data-all-win="0"
-                class="tap-btn py-2.5 rounded-xl text-xs font-extrabold bg-emerald-500/15 text-emerald-400 border border-emerald-500/30">
-          Kín 0%
-        </button>
-        <button type="button" data-all-win="20"
-                class="tap-btn py-2.5 rounded-xl text-xs font-extrabold bg-cyan-500/15 text-cyan-300 border border-cyan-500/30">
-          Hé 20%
-        </button>
-        <button type="button" data-all-win="50"
-                class="tap-btn py-2.5 rounded-xl text-xs font-extrabold bg-amber-500/15 text-amber-300 border border-amber-500/30">
-          Mở 50%
+        <button type="button" id="btn-macro-start" onclick="startMacro5m(300)" class="w-full py-3.5 rounded-2xl font-extrabold text-sm text-slate-950 shadow-lg" style="background: linear-gradient(90deg, #00D2FF, #38BDF8);">
+          🚀 Kích hoạt Thoát nhiệt 5 phút
         </button>
       </div>
 
-      <!-- Chỉnh từng kính riêng lẻ (FL, FR, RL, RR) -->
-      <div class="grid grid-cols-2 gap-2 pt-1">
-        <button type="button" data-single-win="fl"
-                class="tap-btn p-2.5 rounded-xl bg-white/5 border border-white/10 flex items-center justify-between">
-          <span class="text-xs font-semibold text-slate-300">Trước Trái (FL)</span>
-          <span id="btn-win-fl-val" class="text-xs font-extrabold text-cyan-400 tabular-nums">0%</span>
-        </button>
-        <button type="button" data-single-win="fr"
-                class="tap-btn p-2.5 rounded-xl bg-white/5 border border-white/10 flex items-center justify-between">
-          <span class="text-xs font-semibold text-slate-300">Trước Phải (FR)</span>
-          <span id="btn-win-fr-val" class="text-xs font-extrabold text-cyan-400 tabular-nums">0%</span>
-        </button>
-        <button type="button" data-single-win="rl"
-                class="tap-btn p-2.5 rounded-xl bg-white/5 border border-white/10 flex items-center justify-between">
-          <span class="text-xs font-semibold text-slate-300">Sau Trái (RL)</span>
-          <span id="btn-win-rl-val" class="text-xs font-extrabold text-cyan-400 tabular-nums">0%</span>
-        </button>
-        <button type="button" data-single-win="rr"
-                class="tap-btn p-2.5 rounded-xl bg-white/5 border border-white/10 flex items-center justify-between">
-          <span class="text-xs font-semibold text-slate-300">Sau Phải (RR)</span>
-          <span id="btn-win-rr-val" class="text-xs font-extrabold text-cyan-400 tabular-nums">0%</span>
-        </button>
-      </div>
-    </section>
-
-    <!-- 7. Khu vực Phím Nút Nhanh (Quick Shortcuts - Mở khoá 100%) -->
-    <section class="cockpit-card p-4 space-y-3">
-      <div class="flex items-center justify-between">
-        <div>
-          <h3 class="text-sm font-bold text-white">⚡ Phím nút nhanh (Quick Shortcuts)</h3>
-          <p class="text-[11px] text-slate-400">Chạm 1 lần để chạy chuỗi lệnh tuỳ chỉnh</p>
-        </div>
-        <button id="open-add-shortcut-btn" type="button"
-                class="tap-btn px-3 py-1.5 rounded-xl text-xs font-extrabold bg-cyan-500/15 text-cyan-400 border border-cyan-500/35">
-          + Thêm phím nhanh
-        </button>
-      </div>
-
-      <div id="home-quick-shortcuts-grid" class="grid grid-cols-2 gap-2.5">
-        <!-- Render danh sách Phím nút nhanh từ JS -->
-      </div>
-    </section>
-
-  </main>
-
-  <!-- ==================== TAB 2: CHÌA KHOÁ ĐIỆN THOẠI IPHONE (PHONE KEY) ==================== -->
-  <main id="tab-phonekey" class="cockpit-container hidden space-y-4">
-
-    <!-- 1. Thẻ Chìa khoá kỹ thuật số iPhone 14 Plus (Mở khoá hoàn toàn tính năng bị khoá trên Neo) -->
-    <section class="cockpit-card p-5 space-y-4 border border-emerald-500/30">
-      <div class="flex items-center justify-between">
-        <div class="flex items-center gap-2.5">
-          <div class="w-11 h-11 rounded-2xl flex items-center justify-center text-2xl bg-emerald-500/15 text-emerald-400 border border-emerald-500/30">
-            📱
-          </div>
+      <!-- Lưới 4 nút điều khiển nhanh 2x2 -->
+      <div class="grid grid-cols-2 gap-3">
+        <button type="button" id="card-hazard" onclick="toggleHazard()" class="card p-4 text-left space-y-2 border-amber-500/35">
+          <div class="w-10 h-10 rounded-xl bg-amber-500/20 text-amber-400 flex items-center justify-center text-lg">⚠️</div>
           <div>
-            <span class="text-[10px] font-extrabold uppercase tracking-wider text-emerald-400">Đã mở khoá miễn phí 100%</span>
+            <p id="lbl-hazard" class="text-sm font-extrabold text-white">Đèn Hazard: Tắt</p>
+            <p class="text-[11px] text-slate-400">Chạm nháy cảnh báo</p>
+          </div>
+        </button>
+
+        <button type="button" id="card-lock" onclick="toggleLock()" class="card p-4 text-left space-y-2 border-emerald-500/35">
+          <div id="ico-lock" class="w-10 h-10 rounded-xl bg-emerald-500/20 text-emerald-400 flex items-center justify-center text-lg">🔒</div>
+          <div>
+            <p id="lbl-lock" class="text-sm font-extrabold text-white">Đang khoá cửa</p>
+            <p class="text-[11px] text-slate-400">Chạm mở / khoá xe</p>
+          </div>
+        </button>
+
+        <button type="button" id="card-ac" onclick="toggleAC()" class="card p-4 text-left space-y-2">
+          <div class="w-10 h-10 rounded-xl bg-cyan-500/20 text-cyan-400 flex items-center justify-center text-lg">❄️</div>
+          <div>
+            <p id="lbl-ac" class="text-sm font-extrabold text-white">Điều hoà: Tắt</p>
+            <p class="text-[11px] text-slate-400">Làm mát 22°C</p>
+          </div>
+        </button>
+
+        <button type="button" id="card-win" onclick="toggleWindows20()" class="card p-4 text-left space-y-2">
+          <div class="w-10 h-10 rounded-xl bg-indigo-500/20 text-indigo-300 flex items-center justify-center text-lg">🪟</div>
+          <div>
+            <p id="lbl-win" class="text-sm font-extrabold text-white">4 Kính: Kín 0%</p>
+            <p class="text-[11px] text-slate-400">Chạm hé 20% / đóng</p>
+          </div>
+        </button>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 2: CHÌA KHOÁ ĐIỆN THOẠI (PHONE KEY) ==================== -->
+    <section id="view-phonekey" class="hidden space-y-3.5">
+      <div class="card p-4 space-y-3.5 border-emerald-500/30">
+        <div class="flex items-center justify-between">
+          <div>
+            <span class="text-[10px] font-extrabold uppercase text-emerald-400">Đã mở khoá 100%</span>
             <h2 class="text-base font-extrabold text-white">Chìa khoá iPhone 14 Plus</h2>
           </div>
+          <span id="txt-device-key" class="text-[11px] font-mono font-bold text-cyan-300 bg-black/50 px-2.5 py-1 rounded-lg border border-white/10">IPH14P-M6</span>
         </div>
-        <span class="px-2.5 py-1 rounded-full text-[11px] font-bold bg-emerald-500/15 text-emerald-400">
-          Đã xác thực
-        </span>
-      </div>
 
-      <!-- Mã định danh thiết bị lưu cục bộ trong localStorage -->
-      <div class="p-3 rounded-xl bg-black/45 border border-white/10 flex items-center justify-between gap-2 text-xs">
-        <span class="text-slate-400">Mã khoá thiết bị (Device Key):</span>
-        <span id="phone-device-id-text" class="font-mono font-bold text-cyan-300">IPH14P-8F3A-92C1</span>
-      </div>
-
-      <!-- 2 Nút Mở khoá & Khoá nhanh trực tiếp bằng Phone Key -->
-      <div class="grid grid-cols-2 gap-3">
-        <button id="phonekey-unlock-btn" type="button"
-                class="tap-btn py-4 rounded-2xl font-extrabold text-sm bg-emerald-500 text-slate-950 flex flex-col items-center justify-center gap-1 shadow-md">
-          <span class="text-xl">🔓</span>
-          <span>Mở khoá ngay</span>
-        </button>
-
-        <button id="phonekey-lock-btn" type="button"
-                class="tap-btn py-4 rounded-2xl font-extrabold text-sm bg-white/10 text-white border border-white/15 flex flex-col items-center justify-center gap-1">
-          <span class="text-xl">🔒</span>
-          <span>Khoá xe ngay</span>
-        </button>
-      </div>
-    </section>
-
-    <!-- 2. Tự động mở/khoá theo khoảng cách điện thoại (Proximity Auto Unlock/Lock) -->
-    <section class="cockpit-card p-4 space-y-4">
-      <div class="flex items-center justify-between gap-3">
-        <div>
-          <h3 class="text-sm font-extrabold text-white">📡 Tự động mở/khoá theo khoảng cách</h3>
-          <p class="text-xs text-slate-400 mt-0.5">
-            Tự mở khoá khi cầm iPhone lại gần xe, tự khoá cửa khi rời xa khỏi vùng bán kính.
-          </p>
-        </div>
-        <div id="proximity-switch" class="ios-switch on" role="switch" aria-checked="true" tabindex="0"></div>
-      </div>
-
-      <!-- Chọn bán kính kích hoạt: 10m / 20m / 30m -->
-      <div class="space-y-1.5">
-        <label class="text-xs font-semibold text-slate-400">Bán kính nhận diện chìa khoá:</label>
-        <div class="grid grid-cols-3 gap-2">
-          <button type="button" data-radius="10" class="radius-btn tap-btn py-2 rounded-xl text-xs font-bold bg-white/10 text-slate-300">
-            10 mét
-          </button>
-          <button type="button" data-radius="20" class="radius-btn tap-btn py-2 rounded-xl text-xs font-bold bg-cyan-500 text-slate-950">
-            20 mét
-          </button>
-          <button type="button" data-radius="30" class="radius-btn tap-btn py-2 rounded-xl text-xs font-bold bg-white/10 text-slate-300">
-            30 mét
-          </button>
+        <div class="grid grid-cols-2 gap-3">
+          <button type="button" onclick="sendLockCmd(false)" class="py-4 rounded-2xl font-extrabold text-sm bg-emerald-500 text-slate-950">🔓 Mở khoá ngay</button>
+          <button type="button" onclick="sendLockCmd(true)" class="py-4 rounded-2xl font-extrabold text-sm bg-white/10 text-white border border-white/15">🔒 Khoá xe ngay</button>
         </div>
       </div>
 
-      <!-- Phương thức nhận diện & GPS thực tế -->
-      <div class="flex items-center justify-between gap-2 pt-1">
-        <button id="btn-gps-checkin" type="button"
-                class="tap-btn flex-1 py-2.5 px-3 rounded-xl text-xs font-bold bg-cyan-500/15 text-cyan-300 border border-cyan-500/30">
-          📍 Định vị GPS & Lưu vị trí đỗ xe
-        </button>
-      </div>
-
-      <!-- Thanh kéo giả lập khoảng cách từ 50m lại gần 5m để test trực tiếp -->
-      <div class="p-3.5 rounded-2xl bg-black/45 border border-white/10 space-y-3">
+      <div class="card p-4 space-y-3">
         <div class="flex items-center justify-between">
-          <span class="text-xs font-bold text-slate-300">Giả lập khoảng cách iPhone ↔ BYD M6:</span>
-          <span id="sim-distance-text" class="text-base font-extrabold text-cyan-400 tabular-nums">35 m</span>
-        </div>
-
-        <input id="sim-distance-slider" type="range" min="5" max="50" step="1" value="35" class="cockpit-slider" />
-
-        <div class="flex justify-between text-[11px] font-semibold text-slate-400">
-          <span>5m (Sát cửa xe)</span>
-          <span id="radius-marker-label">Ngưỡng: 20m</span>
-          <span>50m (Xa xe)</span>
-        </div>
-
-        <p id="proximity-live-status" class="text-xs font-semibold text-slate-400 pt-1 border-t border-white/5">
-          Trạng thái: iPhone đang ở ngoài vùng 20m (Xe khoá an toàn).
-        </p>
-      </div>
-    </section>
-
-  </main>
-
-  <!-- ==================== TAB 3: TỰ ĐỘNG HOÁ (AUTOMATIONS) & IOS SHORTCUTS ==================== -->
-  <main id="tab-automations" class="cockpit-container hidden space-y-4">
-
-    <!-- Header & Nút tạo tự động hoá mới -->
-    <section class="flex items-center justify-between gap-2 px-1">
-      <div>
-        <span class="text-[10px] font-extrabold uppercase tracking-wider text-emerald-400">Đã mở khoá toàn bộ</span>
-        <h2 class="text-lg font-extrabold text-white">Kịch bản Tự động hoá</h2>
-      </div>
-      <button id="open-add-auto-btn" type="button"
-              class="tap-btn px-3.5 py-2 rounded-xl text-xs font-extrabold bg-cyan-500 text-slate-950 shadow-sm">
-        + Tạo tự động hoá
-      </button>
-    </section>
-
-    <!-- Danh sách các quy tắc tự động hoá -->
-    <section id="automations-list" class="space-y-3">
-      <!-- Render danh sách Automations từ JS -->
-    </section>
-
-    <!-- Tích hợp ứng dụng Phím tắt (Apple Shortcuts) trên iPhone 14 Plus -->
-    <section class="cockpit-card p-4 space-y-3 border border-cyan-500/25">
-      <div class="space-y-1">
-        <h3 class="text-sm font-extrabold text-white flex items-center gap-1.5">
-          <span>🔗 Liên kết Phím tắt iPhone (Apple Shortcuts)</span>
-        </h3>
-        <p class="text-xs text-slate-400 leading-relaxed">
-          Sao chép các đường dẫn bên dưới gắn vào hành động <strong>"Mở URL"</strong> trong app Phím tắt của iPhone để ra lệnh bằng Siri hoặc chạm 2 lần mặt lưng:
-        </p>
-      </div>
-
-      <div id="url-shortcuts-list" class="space-y-2">
-        <!-- Render 4 URL parameter shortcuts -->
-      </div>
-    </section>
-
-  </main>
-
-  <!-- ==================== TAB 4: KẾT NỐI OVERDRIVE (ZROK / LAN) ==================== -->
-  <main id="tab-connection" class="cockpit-container hidden space-y-4">
-
-    <!-- 1. Cấu hình Kết nối Zrok / LAN -->
-    <section class="cockpit-card p-4 space-y-4">
-      <div class="flex items-center justify-between">
-        <div>
-          <span class="text-[11px] font-bold uppercase tracking-wider text-cyan-400">OverDrive Direct Tunnel</span>
-          <h2 class="text-base font-extrabold text-white mt-0.5">Kết nối Zrok / IP Nội bộ</h2>
-        </div>
-        <span id="ping-result-badge" class="text-xs font-bold px-2.5 py-1 rounded-lg bg-white/5 text-slate-400">
-          Chưa đo Ping
-        </span>
-      </div>
-
-      <div class="space-y-3">
-        <div class="space-y-1.5">
-          <label for="input-worker-url" class="text-xs font-semibold text-cyan-300">Cloudflare Worker URL (Cầu nối vượt CORS)</label>
-          <input id="input-worker-url" type="url" placeholder="https://byd-m6-proxy.ten-cua-ban.workers.dev"
-                 class="cockpit-input w-full px-3.5 py-3 rounded-xl font-medium" />
-        </div>
-
-        <div class="space-y-1.5">
-          <label for="input-zrok-url" class="text-xs font-semibold text-slate-400">Địa chỉ Zrok Tunnel của xe</label>
-          <input id="input-zrok-url" type="url" value="https://overdrive0mc20v.share.zrok.io"
-                 class="cockpit-input w-full px-3.5 py-3 rounded-xl font-medium" />
+          <div>
+            <h3 class="text-sm font-extrabold text-white">📡 Tự mở/khoá theo khoảng cách</h3>
+            <p class="text-xs text-slate-400">Tự mở khoá khi lại gần xe, tự khoá khi đi xa</p>
+          </div>
+          <button type="button" id="btn-prox-toggle" onclick="toggleProximity()" class="px-3 py-1.5 rounded-full text-xs font-extrabold bg-emerald-500 text-slate-950">Đang Bật</button>
         </div>
 
         <div class="grid grid-cols-3 gap-2">
-          <div class="col-span-2 space-y-1.5">
-            <label for="input-access-code" class="text-xs font-semibold text-slate-400">Mã truy cập (Access Code)</label>
-            <div class="relative">
-              <input id="input-access-code" type="password" value="c93ksp096snhg8baus5e"
-                     class="cockpit-input w-full pl-3.5 pr-12 py-3 rounded-xl font-mono text-sm" />
-              <button id="toggle-pin-visibility-btn" type="button"
-                      class="absolute right-2.5 top-1/2 -translate-y-1/2 text-xs font-bold px-2 py-1 rounded bg-white/10 text-slate-300">
-                Hiện
-              </button>
-            </div>
-          </div>
-
-          <div class="space-y-1.5">
-            <label for="input-device-id" class="text-xs font-semibold text-slate-400">Mã xe</label>
-            <input id="input-device-id" type="text" value="byd-19921847"
-                   class="cockpit-input w-full px-2.5 py-3 rounded-xl font-mono text-xs" />
-          </div>
+          <button type="button" onclick="setRadius(10)" id="rad-10" class="py-2 rounded-xl text-xs font-bold bg-white/10">10m</button>
+          <button type="button" onclick="setRadius(20)" id="rad-20" class="py-2 rounded-xl text-xs font-extrabold bg-cyan-500 text-slate-950">20m</button>
+          <button type="button" onclick="setRadius(30)" id="rad-30" class="py-2 rounded-xl text-xs font-bold bg-white/10">30m</button>
         </div>
 
-        <!-- Cấu hình nâng cao Endpoint API (Thu gọn) -->
-        <details class="rounded-xl bg-black/35 border border-white/10 p-3">
-          <summary class="text-xs font-bold text-slate-300 cursor-pointer select-none">
-            ⚙️ Cấu hình đường dẫn Endpoint API OverDrive
-          </summary>
-          <div class="grid grid-cols-2 gap-2 pt-3 text-xs">
-            <div class="space-y-1">
-              <label class="text-[10px] text-slate-400">Trạng thái (GET)</label>
-              <input id="ep-state" type="text" value="/api/vehicle/state" class="cockpit-input w-full px-2.5 py-2 rounded-lg font-mono text-xs" />
-            </div>
-            <div class="space-y-1">
-              <label class="text-[10px] text-slate-400">Nguồn xe (POST)</label>
-              <input id="ep-power" type="text" value="/api/vehicle/power" class="cockpit-input w-full px-2.5 py-2 rounded-lg font-mono text-xs" />
-            </div>
-            <div class="space-y-1">
-              <label class="text-[10px] text-slate-400">Điều hoà (POST)</label>
-              <input id="ep-climate" type="text" value="/api/vehicle/climate" class="cockpit-input w-full px-2.5 py-2 rounded-lg font-mono text-xs" />
-            </div>
-            <div class="space-y-1">
-              <label class="text-[10px] text-slate-400">4 Cửa sổ (POST)</label>
-              <input id="ep-windows" type="text" value="/api/vehicle/windows" class="cockpit-input w-full px-2.5 py-2 rounded-lg font-mono text-xs" />
-            </div>
-            <div class="space-y-1">
-              <label class="text-[10px] text-slate-400">Đèn Hazard (POST)</label>
-              <input id="ep-hazard" type="text" value="/api/vehicle/hazard" class="cockpit-input w-full px-2.5 py-2 rounded-lg font-mono text-xs" />
-            </div>
-            <div class="space-y-1">
-              <label class="text-[10px] text-slate-400">Khoá cửa (POST)</label>
-              <input id="ep-lock" type="text" value="/api/vehicle/lock" class="cockpit-input w-full px-2.5 py-2 rounded-lg font-mono text-xs" />
-            </div>
+        <div class="p-3 rounded-xl bg-black/45 border border-white/10 space-y-2">
+          <div class="flex justify-between text-xs font-bold">
+            <span>Thử khoảng cách iPhone ↔ Xe:</span>
+            <span id="txt-sim-dist" class="text-cyan-400">35 m</span>
           </div>
-        </details>
+          <input type="range" min="5" max="50" value="35" oninput="onSimDistance(this.value)" class="w-full accent-cyan-400" />
+        </div>
+      </div>
+    </section>
 
+    <!-- ==================== TAB 3: TỰ ĐỘNG HOÁ & PHÍM TẮT IOS ==================== -->
+    <section id="view-auto" class="hidden space-y-3.5">
+      <div class="card p-4 space-y-3">
+        <h2 class="text-base font-extrabold text-white">⚡ Kịch bản Tự động hoá</h2>
+        <div class="p-3 rounded-xl bg-white/5 border border-white/10 flex items-center justify-between gap-2">
+          <div>
+            <p class="text-xs font-extrabold text-white">Thoát nhiệt 5p rồi tự tắt nguồn</p>
+            <p class="text-[11px] text-slate-400">Bật nguồn + A/C 22°C + Kính 20%</p>
+          </div>
+          <button type="button" onclick="startMacro5m(300)" class="px-3 py-2 rounded-xl text-xs font-extrabold bg-cyan-500 text-slate-950 shrink-0">▶ Chạy</button>
+        </div>
+
+        <div class="p-3 rounded-xl bg-white/5 border border-white/10 flex items-center justify-between gap-2">
+          <div>
+            <p class="text-xs font-extrabold text-white">Rời xe an toàn (Đóng kính + Khoá)</p>
+            <p class="text-[11px] text-slate-400">Lên kín 4 kính 0% + Tắt A/C + Khoá cửa</p>
+          </div>
+          <button type="button" onclick="runSafeLeave()" class="px-3 py-2 rounded-xl text-xs font-extrabold bg-cyan-500 text-slate-950 shrink-0">▶ Chạy</button>
+        </div>
+      </div>
+
+      <div class="card p-4 space-y-2.5 border-cyan-500/30">
+        <h3 class="text-sm font-extrabold text-white">🔗 URL cho Phím tắt iPhone (Shortcuts)</h3>
+        <p class="text-xs text-slate-400">Dán vào hành động "Mở URL" trong ứng dụng Phím tắt:</p>
+        <div id="shortcut-url-box" class="space-y-2"></div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 4: KẾT NỐI WORKER & ZROK ==================== -->
+    <section id="view-conn" class="hidden space-y-3.5">
+      <div class="card p-4 space-y-3">
+        <h2 class="text-base font-extrabold text-white">📡 Cấu hình Cloudflare Worker & Zrok</h2>
+        <div class="space-y-1">
+          <label class="text-xs text-cyan-300 font-semibold">Cloudflare Worker URL (Vượt CORS)</label>
+          <input id="inp-worker" type="url" class="w-full px-3 py-2.5 rounded-xl bg-black/60 border border-white/15 text-white" />
+        </div>
+        <div class="space-y-1">
+          <label class="text-xs text-slate-400 font-semibold">Địa chỉ Zrok Tunnel của xe</label>
+          <input id="inp-zrok" type="url" class="w-full px-3 py-2.5 rounded-xl bg-black/60 border border-white/15 text-white" />
+        </div>
+        <div class="space-y-1">
+          <label class="text-xs text-slate-400 font-semibold">Mã truy cập (Access Code)</label>
+          <input id="inp-code" type="text" class="w-full px-3 py-2.5 rounded-xl bg-black/60 border border-white/15 text-white font-mono" />
+        </div>
         <div class="grid grid-cols-2 gap-2.5 pt-1">
-          <button id="btn-test-ping" type="button"
-                  class="tap-btn py-3 rounded-xl text-xs font-extrabold border border-cyan-500/40 bg-cyan-500/15 text-cyan-400">
-            📡 Kiểm tra 2 bước
-          </button>
-          <button id="btn-save-connection" type="button"
-                  class="tap-btn py-3 rounded-xl text-xs font-extrabold bg-cyan-500 text-slate-950">
-            💾 Lưu & Kết nối thật
-          </button>
-        </div>
-
-        <!-- Khung Nhật ký API trực tiếp (Live API Log) -->
-        <div class="space-y-1.5 pt-1">
-          <div class="flex items-center justify-between">
-            <span class="text-[11px] font-bold text-slate-400">📋 Nhật ký giao tiếp API trực tiếp:</span>
-            <button id="btn-clear-api-log" type="button" class="text-[10px] text-cyan-400 font-bold">Xoá log</button>
-          </div>
-          <div id="api-live-log"
-               class="p-2.5 rounded-xl bg-black/70 border border-white/10 font-mono text-[11px] text-slate-300 max-h-32 overflow-y-auto space-y-1">
-            <p class="text-slate-500">Chưa có lệnh nào được gửi...</p>
-          </div>
+          <button type="button" onclick="saveConnAndTest()" class="py-3 rounded-xl text-xs font-extrabold bg-cyan-500 text-slate-950">💾 Lưu & Tải dữ liệu xe</button>
+          <button type="button" onclick="toggleMode()" class="py-3 rounded-xl text-xs font-extrabold bg-white/10 text-white border border-white/15">Đổi Xe thật / Demo</button>
         </div>
       </div>
-    </section>
-
-    <!-- 2. Thông tin xe BYD M6 -->
-    <section class="cockpit-card p-4 space-y-3">
-      <h3 class="text-sm font-extrabold text-white">Thông tin xe BYD M6</h3>
-      <div class="grid grid-cols-2 gap-2.5">
-        <div class="space-y-1">
-          <label for="input-car-name" class="text-xs font-semibold text-slate-400">Tên hiển thị</label>
-          <input id="input-car-name" type="text" value="BYD M6"
-                 class="cockpit-input w-full px-3 py-2.5 rounded-xl font-semibold" />
-        </div>
-        <div class="space-y-1">
-          <label for="input-car-plate" class="text-xs font-semibold text-slate-400">Biển số xe</label>
-          <input id="input-car-plate" type="text" value="30K-688.88"
-                 class="cockpit-input w-full px-3 py-2.5 rounded-xl font-semibold uppercase" />
-        </div>
-      </div>
-      <button id="btn-save-car-info" type="button"
-              class="tap-btn w-full py-3 rounded-xl text-xs font-extrabold bg-white/10 text-white">
-        Cập nhật thông tin xe
-      </button>
-    </section>
-
-    <!-- 3. Hướng dẫn cài đặt lên Màn hình chính Safari iPhone 14 Plus -->
-    <section class="cockpit-card p-4 space-y-2">
-      <p class="text-xs font-extrabold text-white">📲 Thêm vào Màn hình chính Safari iPhone 14 Plus</p>
-      <p class="text-xs text-slate-400 leading-relaxed">
-        Mở trang này bằng <strong>Safari</strong> → chạm nút <strong>Chia sẻ (Share)</strong> ở thanh dưới cùng → chọn <strong>Thêm vào Màn hình chính (Add to Home Screen)</strong>. Ứng dụng sẽ chạy toàn màn hình không thanh địa chỉ và lưu vĩnh viễn toàn bộ cấu hình của bạn.
-      </p>
     </section>
 
   </main>
 
-  <!-- ==================== THANH ĐIỀU HƯỚNG 4 TAB DƯỚI ĐÁY ==================== -->
-  <nav class="cockpit-tabbar">
-    <div class="max-w-[540px] mx-auto grid grid-cols-4 gap-1">
-      <button data-tab="cockpit" class="nav-tab-btn flex flex-col items-center justify-center py-0.5 font-semibold text-cyan-400">
-        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-          <path stroke-linecap="round" stroke-linejoin="round" d="M12 6V4m0 2a2 2 0 100 4m0-4a2 2 0 110 4m-6 8a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4m6 6v10m6-2a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4" />
-        </svg>
-        <span class="text-[10px] mt-1">Buồng lái</span>
-      </button>
-
-      <button data-tab="phonekey" class="nav-tab-btn flex flex-col items-center justify-center py-0.5 font-semibold text-slate-400">
-        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-          <path stroke-linecap="round" stroke-linejoin="round" d="M12 18h.01M8 21h8a2 2 0 002-2V5a2 2 0 00-2-2H8a2 2 0 00-2 2v14a2 2 0 002 2z" />
-        </svg>
-        <span class="text-[10px] mt-1">Khoá ĐT</span>
-      </button>
-
-      <button data-tab="automations" class="nav-tab-btn flex flex-col items-center justify-center py-0.5 font-semibold text-slate-400">
-        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-          <path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z" />
-        </svg>
-        <span class="text-[10px] mt-1">Tự động</span>
-      </button>
-
-      <button data-tab="connection" class="nav-tab-btn flex flex-col items-center justify-center py-0.5 font-semibold text-slate-400">
-        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-          <path stroke-linecap="round" stroke-linejoin="round" d="M8.111 16.404a5.5 5.5 0 017.778 0M12 20h.01m-7.08-7.071c3.904-3.905 10.236-3.905 14.141 0M1.394 9.393c5.857-5.857 15.355-5.857 21.213 0" />
-        </svg>
-        <span class="text-[10px] mt-1">Kết nối</span>
-      </button>
+  <!-- Thanh điều hướng 4 Tab dưới đáy -->
+  <nav class="glass-bar fixed bottom-0 left-0 right-0 z-30 border-t px-2 pt-2" style="padding-bottom: calc(env(safe-area-inset-bottom) + 6px);">
+    <div class="max-w-md mx-auto grid grid-cols-4 gap-1 text-center">
+      <button type="button" onclick="switchTab('cockpit')" id="tab-cockpit" class="py-1 text-cyan-400 font-extrabold text-[11px]">🎛️<br/>Buồng lái</button>
+      <button type="button" onclick="switchTab('phonekey')" id="tab-phonekey" class="py-1 text-slate-400 font-semibold text-[11px]">📱<br/>Khoá ĐT</button>
+      <button type="button" onclick="switchTab('auto')" id="tab-auto" class="py-1 text-slate-400 font-semibold text-[11px]">⚡<br/>Tự động</button>
+      <button type="button" onclick="switchTab('conn')" id="tab-conn" class="py-1 text-slate-400 font-semibold text-[11px]">📡<br/>Kết nối</button>
     </div>
   </nav>
 
-  <!-- ==================== MODAL 1: THÊM PHÍM NÚT NHANH ==================== -->
-  <div id="shortcut-modal" class="fixed inset-0 z-50 hidden items-end sm:items-center justify-center bg-black/75 backdrop-blur-xs p-0 sm:p-4">
-    <div class="cockpit-card w-full max-w-[460px] rounded-t-3xl sm:rounded-3xl p-5 space-y-4 max-h-[88vh] overflow-y-auto"
-         style="padding-bottom: calc(env(safe-area-inset-bottom) + 20px);">
-      <div class="flex items-center justify-between">
-        <h3 class="text-base font-extrabold text-white">Thêm Phím Nút Nhanh</h3>
-        <button id="close-shortcut-modal" type="button" class="tap-btn w-8 h-8 rounded-full bg-white/10 text-slate-300 font-bold">✕</button>
-      </div>
-
-      <form id="shortcut-form" class="space-y-3">
-        <div class="grid grid-cols-4 gap-2">
-          <div class="space-y-1">
-            <label class="text-[11px] font-semibold text-slate-400">Biểu tượng</label>
-            <input id="sc-icon-input" type="text" value="❄️" maxlength="4"
-                   class="cockpit-input w-full px-2 py-2.5 rounded-xl text-center text-lg" />
-          </div>
-          <div class="col-span-3 space-y-1">
-            <label class="text-[11px] font-semibold text-slate-400">Tên nút bấm</label>
-            <input id="sc-name-input" type="text" required placeholder="VD: Đón con tan học"
-                   class="cockpit-input w-full px-3.5 py-2.5 rounded-xl font-semibold" />
-          </div>
-        </div>
-
-        <div class="space-y-1.5">
-          <label class="text-[11px] font-semibold text-slate-400">Chọn các hành động thực thi:</label>
-          <div id="sc-actions-checkboxes" class="grid grid-cols-2 gap-2 text-xs"></div>
-        </div>
-
-        <button type="submit" class="tap-btn w-full py-3.5 rounded-2xl font-extrabold text-sm bg-cyan-500 text-slate-950">
-          Lưu Phím Nút Nhanh
-        </button>
-      </form>
-    </div>
-  </div>
-
-  <!-- ==================== MODAL 2: TẠO TỰ ĐỘNG HOÁ MỚI ==================== -->
-  <div id="automation-modal" class="fixed inset-0 z-50 hidden items-end sm:items-center justify-center bg-black/75 backdrop-blur-xs p-0 sm:p-4">
-    <div class="cockpit-card w-full max-w-[480px] rounded-t-3xl sm:rounded-3xl p-5 space-y-4 max-h-[90vh] overflow-y-auto"
-         style="padding-bottom: calc(env(safe-area-inset-bottom) + 20px);">
-      <div class="flex items-center justify-between">
-        <h3 class="text-base font-extrabold text-white">Tạo Tự động hoá mới</h3>
-        <button id="close-auto-modal" type="button" class="tap-btn w-8 h-8 rounded-full bg-white/10 text-slate-300 font-bold">✕</button>
-      </div>
-
-      <form id="automation-form" class="space-y-3.5">
-        <div class="space-y-1">
-          <label class="text-[11px] font-semibold text-slate-400">Tên kịch bản tự động hoá</label>
-          <input id="auto-name-input" type="text" required placeholder="VD: Làm mát trước giờ đi làm"
-                 class="cockpit-input w-full px-3.5 py-2.5 rounded-xl font-semibold" />
-        </div>
-
-        <div class="space-y-1">
-          <label class="text-[11px] font-semibold text-slate-400">Điều kiện kích hoạt (Trigger)</label>
-          <select id="auto-trigger-select" class="cockpit-input w-full px-3.5 py-2.5 rounded-xl font-semibold">
-            <option value="manual">Bấm nút kích hoạt thủ công</option>
-            <option value="schedule">Hẹn giờ cố định hàng ngày (VD: 07:15)</option>
-            <option value="proximity_near">Khi điện thoại iPhone lại gần xe (&lt; 15m)</option>
-            <option value="on_lock">Khi thực hiện khoá cửa xe</option>
-            <option value="cabin_hot">Khi nhiệt độ cabin vượt quá 38°C</option>
-          </select>
-        </div>
-
-        <div id="auto-schedule-time-wrap" class="hidden space-y-1">
-          <label class="text-[11px] font-semibold text-slate-400">Giờ kích hoạt hàng ngày</label>
-          <input id="auto-time-input" type="time" value="07:15" class="cockpit-input w-full px-3.5 py-2.5 rounded-xl font-semibold" />
-        </div>
-
-        <div class="space-y-1.5">
-          <label class="text-[11px] font-semibold text-slate-400">Tích chọn nhiều hành động kết hợp:</label>
-          <div id="auto-actions-checkboxes" class="grid grid-cols-2 gap-2 text-xs"></div>
-        </div>
-
-        <div class="space-y-1">
-          <label class="text-[11px] font-semibold text-slate-400">Hẹn giờ tự tắt sau X phút (0 = không tự tắt)</label>
-          <input id="auto-off-minutes-input" type="number" min="0" max="60" value="5"
-                 class="cockpit-input w-full px-3.5 py-2.5 rounded-xl font-semibold" />
-        </div>
-
-        <button type="submit" class="tap-btn w-full py-3.5 rounded-2xl font-extrabold text-sm bg-cyan-500 text-slate-950">
-          Lưu & Bật Tự động hoá
-        </button>
-      </form>
-    </div>
-  </div>
-
   <script>
-    (function () {
-      'use strict';
+    const STORE_KEY = 'byd_m6_pro_v3';
+    let app = {
+      mode: 'live',
+      workerUrl: 'https://damp-voice-fb02.nhatranhpk.workers.dev',
+      zrokUrl: 'https://overdrive0mc20v.share.zrok.io',
+      accessCode: 'c93ksp096snhg8baus5e',
+      deviceKey: 'IPH14P-' + Math.random().toString(16).slice(2, 6).toUpperCase(),
+      soc: 99, rangeKm: 417, odo: 28078,
+      locked: true, hazard: false, acOn: false, powerOn: false,
+      win: { lf: 0, rf: 0, lr: 0, rr: 0 },
+      tyres: { fl: '35.5 PSI • 31°C', fr: '35.5 PSI • 30°C', rl: '35.5 PSI • 30°C', rr: '35.1 PSI • 30°C' },
+      proxOn: true, radius: 20, simDist: 35
+    };
+    let macroSec = 0, macroTimer = null, wasInside = false;
 
-      /* =====================================================================
-         1. TỰ ĐỘNG VẼ APPLE TOUCH ICON 180x180 BẰNG HTML5 CANVAS
-         ===================================================================== */
-      function generateAppleTouchIcon() {
-        try {
-          const canvas = document.createElement('canvas');
-          canvas.width = 180;
-          canvas.height = 180;
-          const ctx = canvas.getContext('2d');
+    function setStatus(msg) {
+      document.getElementById('status-pill').textContent = msg;
+    }
 
-          const grad = ctx.createLinearGradient(0, 0, 180, 180);
-          grad.addColorStop(0, '#0F172A');
-          grad.addColorStop(1, '#06080C');
-          ctx.fillStyle = grad;
-          ctx.fillRect(0, 0, 180, 180);
+    function saveApp() {
+      try { localStorage.setItem(STORE_KEY, JSON.stringify(app)); } catch (e) {}
+    }
 
-          ctx.beginPath();
-          ctx.arc(90, 90, 68, 0, Math.PI * 2);
-          ctx.strokeStyle = 'rgba(0, 210, 255, 0.5)';
-          ctx.lineWidth = 4;
-          ctx.stroke();
+    function loadApp() {
+      try {
+        const raw = localStorage.getItem(STORE_KEY);
+        if (raw) app = { ...app, ...JSON.parse(raw) };
+      } catch (e) {}
+    }
 
-          ctx.fillStyle = '#FFFFFF';
-          ctx.font = '800 32px -apple-system, BlinkMacSystemFont, sans-serif';
-          ctx.textAlign = 'center';
-          ctx.fillText('BYD', 90, 84);
-
-          ctx.fillStyle = '#00D2FF';
-          ctx.font = '800 26px -apple-system, BlinkMacSystemFont, sans-serif';
-          ctx.fillText('M6', 90, 116);
-
-          const link = document.getElementById('apple-touch-icon');
-          if (link) link.href = canvas.toDataURL('image/png');
-        } catch (e) {
-          console.error('Lỗi tạo icon:', e);
-        }
-      }
-
-      /* =====================================================================
-         2. DANH MỤC HÀNH ĐỘNG & DỮ LIỆU MẶC ĐỊNH
-         ===================================================================== */
-      const STORAGE_KEY = 'byd_m6_cockpit_pro_v2';
-
-      const AVAILABLE_ACTIONS = [
-        { id: 'power_on', label: 'Bật nguồn xe' },
-        { id: 'power_off', label: 'Tắt nguồn xe' },
-        { id: 'ac_on', label: 'Bật A/C (22°C)' },
-        { id: 'ac_off', label: 'Tắt A/C' },
-        { id: 'win_20', label: 'Mở 4 kính 20%' },
-        { id: 'win_0', label: 'Đóng 4 kính 0%' },
-        { id: 'hazard_on', label: 'Bật đèn Hazard' },
-        { id: 'unlock', label: 'Mở khoá cửa' },
-        { id: 'lock', label: 'Khoá cửa' }
-      ];
-
-      const DEFAULT_SHORTCUTS = [
-        {
-          id: 'sc-1',
-          icon: '🌬️',
-          name: 'Thoát nhiệt 5p',
-          actions: ['power_on', 'ac_on', 'win_20'],
-          autoOffMinutes: 5,
-          showOnHome: true
-        },
-        {
-          id: 'sc-2',
-          icon: '🛡️',
-          name: 'Rời xe an toàn',
-          actions: ['win_0', 'ac_off', 'lock'],
-          autoOffMinutes: 0,
-          showOnHome: true
-        },
-        {
-          id: 'sc-3',
-          icon: '👶',
-          name: 'Đón con mát xe',
-          actions: ['power_on', 'ac_on', 'unlock'],
-          autoOffMinutes: 0,
-          showOnHome: true
-        },
-        {
-          id: 'sc-4',
-          icon: '⚠️',
-          name: 'Báo khẩn cấp',
-          actions: ['hazard_on', 'unlock'],
-          autoOffMinutes: 0,
-          showOnHome: true
-        }
-      ];
-
-      const DEFAULT_AUTOMATIONS = [
-        {
-          id: 'auto-1',
-          name: 'Thoát nhiệt 5 phút rồi tự tắt nguồn',
-          trigger: 'manual',
-          triggerLabel: 'Bấm nút kích hoạt / Shortcut',
-          time: '',
-          actions: ['power_on', 'ac_on', 'win_20'],
-          autoOffMinutes: 5,
-          enabled: true
-        },
-        {
-          id: 'auto-2',
-          name: 'Tự động lên kín 4 kính khi khoá xe',
-          trigger: 'on_lock',
-          triggerLabel: 'Khi khoá cửa xe',
-          time: '',
-          actions: ['win_0', 'ac_off'],
-          autoOffMinutes: 0,
-          enabled: true
-        },
-        {
-          id: 'auto-3',
-          name: 'Tự động mở khoá khi iPhone lại gần < 15m',
-          trigger: 'proximity_near',
-          triggerLabel: 'Khi iPhone lại gần xe (< 15m)',
-          time: '',
-          actions: ['unlock'],
-          autoOffMinutes: 0,
-          enabled: true
-        },
-        {
-          id: 'auto-4',
-          name: 'Tự động bật điều hoà trước giờ đi làm',
-          trigger: 'schedule',
-          triggerLabel: 'Hẹn giờ hàng ngày lúc 07:15',
-          time: '07:15',
-          actions: ['power_on', 'ac_on'],
-          autoOffMinutes: 10,
-          enabled: false
-        }
-      ];
-
-      function generateDeviceKey() {
-        const rand = () => Math.random().toString(16).substring(2, 6).toUpperCase();
-        return `IPH14P-${rand()}-${rand()}`;
-      }
-
-      const defaultState = {
-        mode: 'demo', // 'demo' | 'live'
-        carName: 'BYD M6',
-        carPlate: '30K-688.88',
-        workerUrl: '',
-        zrokUrl: 'https://overdrive0mc20v.share.zrok.io',
-        accessCode: 'c93ksp096snhg8baus5e',
-        vehicleDeviceId: 'byd-19921847',
-        sessionCookie: '',
-        endpoints: {
-          state: '/api/vehicle/state',
-          power: '/api/vehicle/power',
-          climate: '/api/vehicle/climate',
-          windows: '/api/vehicle/windows',
-          hazard: '/api/vehicle/hazard',
-          lock: '/api/vehicle/lock'
-        },
-        deviceKey: generateDeviceKey(),
-        battery: 84,
-        rangeKm: 352,
-        cabinTemp: 31,
-        outdoorTemp: 35,
-        powerOn: false,
-        locked: true,
-        acOn: false,
-        acTemp: 22,
-        hazardOn: false,
-        windows: { fl: 0, fr: 0, rl: 0, rr: 0 },
-        proximityEnabled: true,
-        proximityRadius: 20,
-        simDistance: 35,
-        shortcuts: DEFAULT_SHORTCUTS,
-        automations: DEFAULT_AUTOMATIONS
-      };
-
-      let state = { ...defaultState };
-
-      // Trạng thái bộ đếm ngược Macro 5 phút
-      let macro5mRemainingSec = 0;
-      let macro5mInterval = null;
-      let macro5mStep = 0; // 0: tắt, 1..3: đang chạy bước, 4: đang đếm ngược
-
-      // Trạng thái giả lập khoảng cách để chỉ kích hoạt đúng lúc vượt ngưỡng
-      let wasInsideRadius = false;
-
-      /* =====================================================================
-         3. LƯU TRỮ LOCALSTORAGE
-         ===================================================================== */
-      function loadState() {
-        try {
-          const raw = localStorage.getItem(STORAGE_KEY);
-          if (raw) {
-            const parsed = JSON.parse(raw);
-            state = {
-              ...defaultState,
-              ...parsed,
-              endpoints: { ...defaultState.endpoints, ...(parsed.endpoints || {}) },
-              windows: { ...defaultState.windows, ...(parsed.windows || {}) },
-              shortcuts: Array.isArray(parsed.shortcuts) ? parsed.shortcuts : DEFAULT_SHORTCUTS,
-              automations: Array.isArray(parsed.automations) ? parsed.automations : DEFAULT_AUTOMATIONS
-            };
-          }
-          // Tự động sửa nếu URL bị thiếu chữ 'h'
-          if (state.zrokUrl && state.zrokUrl.startsWith('ttps://')) {
-            state.zrokUrl = 'h' + state.zrokUrl;
-          }
-          wasInsideRadius = state.simDistance <= state.proximityRadius;
-        } catch (e) {
-          state = { ...defaultState };
-        }
-      }
-
-      function saveState() {
-        try {
-          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-        } catch (e) {
-          console.error('Lỗi lưu localStorage:', e);
-        }
-      }
-
-      /* =====================================================================
-         4. THÔNG BÁO DYNAMIC ISLAND TOAST
-         ===================================================================== */
-      let toastTimer = null;
-      function showToast(msg, color = 'cyan') {
-        const toast = document.getElementById('dynamic-toast');
-        const dot = document.getElementById('toast-dot');
-        const text = document.getElementById('toast-text');
-
-        text.textContent = msg;
-        dot.className = 'w-2.5 h-2.5 rounded-full shrink-0 ' + (
-          color === 'emerald' ? 'bg-emerald-400' :
-          color === 'amber' ? 'bg-amber-400' :
-          color === 'red' ? 'bg-red-400' : 'bg-cyan-400'
-        );
-
-        toast.classList.add('show');
-        clearTimeout(toastTimer);
-        toastTimer = setTimeout(() => toast.classList.remove('show'), 2700);
-      }
-
-      /* =====================================================================
-         5. GỬI LỆNH API TỚI OVERDRIVE QUA CLOUDFLARE WORKER (VƯỢT CORS & ZROK)
-         ===================================================================== */
-      function appendApiLog(text, type = 'info') {
-        const logBox = document.getElementById('api-live-log');
-        if (!logBox) return;
-        if (logBox.children.length === 1 && logBox.firstElementChild.classList.contains('text-slate-500')) {
-          logBox.innerHTML = '';
-        }
-        const line = document.createElement('p');
-        const timeStr = new Date().toLocaleTimeString('vi-VN');
-        line.className = type === 'err' ? 'text-red-400' : type === 'ok' ? 'text-emerald-400' : 'text-cyan-300';
-        line.textContent = `[${timeStr}] ${text}`;
-        logBox.prepend(line);
-        if (logBox.children.length > 20) logBox.removeChild(logBox.lastChild);
-      }
-
-      function normalizeUrl(rawUrl) {
-        let u = (rawUrl || '').trim();
-        if (u.startsWith('ttps://')) u = 'h' + u;
-        return u.replace(/\/+$/, '');
-      }
-
-      async function authenticateOverDriveSession(workerBase, targetZrok) {
-        try {
-          appendApiLog('Đang xác thực phiên đăng nhập OverDrive (/api/auth/login)...');
-          const res = await fetch(`${workerBase}/api/auth/login`, {
-            method: 'POST',
-            headers: {
-              'Content-Type': 'application/json',
-              'X-Target-Url': targetZrok,
-              'X-Access-Code': state.accessCode,
-              'Authorization': `Bearer ${state.accessCode}`
-            },
-            body: JSON.stringify({
-              accessCode: state.accessCode,
-              password: state.accessCode,
-              deviceId: state.vehicleDeviceId
-            })
-          });
-
-          const newCookie = res.headers.get('X-Overdrive-Cookie');
-          if (newCookie) {
-            state.sessionCookie = newCookie;
-            saveState();
-            appendApiLog('Đã lưu Cookie phiên đăng nhập OverDrive', 'ok');
-          }
-          return res.ok;
-        } catch (e) {
-          appendApiLog(`Lỗi xác thực phiên: ${e.message}`, 'err');
-          return false;
-        }
-      }
-
-      async function dispatchOverDriveApi(endpointKey, payload = {}, method = 'POST', isRetry = false) {
-        if (state.mode === 'demo') return { ok: true, demo: true };
-
-        const workerBase = normalizeUrl(state.workerUrl);
-        const targetZrok = normalizeUrl(state.zrokUrl);
-
-        if (!workerBase) {
-          showToast('Chưa nhập Cloudflare Worker URL ở tab Kết nối', 'amber');
-          appendApiLog('Thiếu Cloudflare Worker URL', 'err');
-          return { ok: false };
-        }
-
-        const path = endpointKey.startsWith('/') ? endpointKey : (state.endpoints[endpointKey] || endpointKey);
-
-        try {
-          appendApiLog(`${method} ${path} ...`);
-          const controller = new AbortController();
-          const tid = setTimeout(() => controller.abort(), 8000);
-
-          const headers = {
+    async function callVehicleApi(path, bodyObj, method = 'POST') {
+      if (app.mode === 'demo') return { ok: true, demo: true };
+      const wUrl = app.workerUrl.replace(/\/+$/, '');
+      const zUrl = app.zrokUrl.replace(/\/+$/, '');
+      try {
+        const opts = {
+          method,
+          headers: {
             'Content-Type': 'application/json',
-            'X-Target-Url': targetZrok,
-            'X-Access-Code': state.accessCode || '',
-            'X-Device-Key': state.deviceKey,
-            'Authorization': state.accessCode ? `Bearer ${state.accessCode}` : ''
-          };
-          if (state.sessionCookie) {
-            headers['X-Overdrive-Cookie'] = state.sessionCookie;
+            'X-Target-URL': zUrl,
+            'X-Access-Code': app.accessCode,
+            'Authorization': 'Bearer ' + app.accessCode
           }
-
-          const fetchOpts = { method, headers, signal: controller.signal };
-          if (method !== 'GET' && method !== 'HEAD') {
-            fetchOpts.body = JSON.stringify(payload);
-          }
-
-          const res = await fetch(`${workerBase}${path}`, fetchOpts);
-          clearTimeout(tid);
-
-          // Lưu cookie mới nếu OverDrive cập nhật
-          const returnedCookie = res.headers.get('X-Overdrive-Cookie');
-          if (returnedCookie) {
-            state.sessionCookie = returnedCookie;
-            saveState();
-          }
-
-          // Nếu gặp mã 401 chưa đăng nhập, tự động đăng nhập lại 1 lần rồi thử lại lệnh
-          if (res.status === 401 && !isRetry) {
-            appendApiLog('Nhận mã 401, đang tự động đăng nhập lại...', 'info');
-            const loggedIn = await authenticateOverDriveSession(workerBase, targetZrok);
-            if (loggedIn) {
-              return dispatchOverDriveApi(endpointKey, payload, method, true);
-            }
-          }
-
-          const rawText = await res.text();
-          let data = null;
-          try { data = JSON.parse(rawText); } catch (_) {}
-
-          if (!res.ok) {
-            appendApiLog(`HTTP ${res.status}: ${rawText.slice(0, 90)}`, 'err');
-            showToast(`Xe báo lỗi HTTP ${res.status}`, 'red');
-            return { ok: false, status: res.status, data };
-          }
-
-          appendApiLog(`HTTP ${res.status} OK: ${rawText.slice(0, 90)}`, 'ok');
-          return { ok: true, status: res.status, data };
-        } catch (err) {
-          appendApiLog(`Lỗi kết nối Worker: ${err.message}`, 'err');
-          showToast('Không thể kết nối tới Cloudflare Worker', 'red');
-          return { ok: false };
-        }
+        };
+        if (method !== 'GET') opts.body = JSON.stringify(bodyObj);
+        const res = await fetch(wUrl + path, opts);
+        const txt = await res.text();
+        let data = null;
+        try { data = JSON.parse(txt); } catch (e) {}
+        return { ok: res.ok, status: res.status, data };
+      } catch (err) {
+        setStatus('Lỗi mạng tới Cloudflare Worker');
+        return { ok: false };
       }
+    }
 
-      async function syncVehicleStateFromCar() {
-        if (state.mode === 'demo') {
-          showToast('Đang ở chế độ Mô phỏng (Demo)', 'cyan');
-          return;
+    async function syncCarState() {
+      setStatus('Đang tải dữ liệu thật từ BYD M6...');
+      const res = await callVehicleApi('/api/vehicle/state', null, 'GET');
+      if (res.ok && res.data) {
+        const d = res.data;
+        if (d.battery) {
+          if (typeof d.battery.soc === 'number') app.soc = d.battery.soc;
+          if (typeof d.battery.rangeKm === 'number') app.rangeKm = d.battery.rangeKm;
         }
-        showToast('Đang đồng bộ dữ liệu từ BYD M6...', 'cyan');
-        const res = await dispatchOverDriveApi('state', {}, 'GET');
-        if (res.ok && res.data) {
-          const d = res.data.vehicle || res.data.data || res.data;
-          if (typeof d.battery === 'number') state.battery = Math.round(d.battery);
-          if (typeof d.soc === 'number') state.battery = Math.round(d.soc);
-          if (typeof d.range === 'number') state.rangeKm = Math.round(d.range);
-          if (typeof d.cabinTemp === 'number') state.cabinTemp = Math.round(d.cabinTemp);
-          if (typeof d.locked === 'boolean') state.locked = d.locked;
-          if (typeof d.power === 'boolean') state.powerOn = d.power;
-          if (typeof d.ac === 'boolean') state.acOn = d.ac;
-          saveState();
-          renderAllUI();
-          showToast('Đã đồng bộ trạng thái thực tế từ xe!', 'emerald');
+        if (d.odometer && typeof d.odometer.totalKm === 'number') app.odo = d.odometer.totalKm;
+        if (d.doors && typeof d.doors.overall === 'number') app.locked = d.doors.overall === 1;
+        if (d.lights && typeof d.lights.hazard === 'boolean') app.hazard = d.lights.hazard;
+        if (d.climate && typeof d.climate.acOn === 'boolean') app.acOn = d.climate.acOn;
+        if (d.windows) {
+          app.win = { lf: d.windows.lf || 0, rf: d.windows.rf || 0, lr: d.windows.lr || 0, rr: d.windows.rr || 0 };
         }
-      }
-
-      /* =====================================================================
-         6. THỰC THI CHUỖI HÀNH ĐỘNG (ACTION ENGINE)
-         ===================================================================== */
-      async function executeActionList(actionIds, autoOffMinutes = 0, label = '') {
-        if (!Array.isArray(actionIds) || actionIds.length === 0) return;
-
-        // Nếu khớp kịch bản thoát nhiệt 5 phút tiêu chuẩn
-        if (autoOffMinutes > 0 && actionIds.includes('power_on') && actionIds.includes('win_20')) {
-          startMacro5Minutes(autoOffMinutes * 60);
-          return;
-        }
-
-        for (const act of actionIds) {
-          if (act === 'power_on') {
-            await dispatchOverDriveApi('power', { on: true, enable: true });
-            state.powerOn = true;
-          } else if (act === 'power_off') {
-            await dispatchOverDriveApi('power', { on: false, enable: false });
-            state.powerOn = false;
-            state.acOn = false;
-          } else if (act === 'ac_on') {
-            await dispatchOverDriveApi('climate', { on: true, enable: true, temp: state.acTemp });
-            state.powerOn = true;
-            state.acOn = true;
-            state.cabinTemp = Math.max(state.acTemp, state.cabinTemp - 3);
-          } else if (act === 'ac_off') {
-            await dispatchOverDriveApi('climate', { on: false, enable: false });
-            state.acOn = false;
-          } else if (act === 'win_20') {
-            await dispatchOverDriveApi('windows', { position: 20, fl: 20, fr: 20, rl: 20, rr: 20 });
-            state.windows = { fl: 20, fr: 20, rl: 20, rr: 20 };
-          } else if (act === 'win_0') {
-            await dispatchOverDriveApi('windows', { position: 0, fl: 0, fr: 0, rl: 0, rr: 0 });
-            state.windows = { fl: 0, fr: 0, rl: 0, rr: 0 };
-          } else if (act === 'hazard_on') {
-            await dispatchOverDriveApi('hazard', { on: true, enable: true });
-            state.hazardOn = true;
-          } else if (act === 'unlock') {
-            await dispatchOverDriveApi('lock', { lock: false, deviceKey: state.deviceKey });
-            state.locked = false;
-          } else if (act === 'lock') {
-            await dispatchOverDriveApi('lock', { lock: true, deviceKey: state.deviceKey });
-            state.locked = true;
-            runTriggerAutomations('on_lock');
-          }
-        }
-
-        saveState();
-        renderAllUI();
-        if (label) showToast(`Đã chạy: ${label}`, 'emerald');
-
-        if (autoOffMinutes > 0) {
-          startMacro5Minutes(autoOffMinutes * 60, true);
-        }
-      }
-
-      /* =====================================================================
-         7. KỊCH BẢN MỘT CHẠM: BẬT NGUỒN • BẬT ĐIỀU HOÀ • MỞ 4 KÍNH 20% (5 PHÚT)
-         ===================================================================== */
-      function formatMMSS(totalSec) {
-        const m = Math.floor(totalSec / 60);
-        const s = totalSec % 60;
-        return `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
-      }
-
-      async function startMacro5Minutes(seconds = 300, skipSequence = false) {
-        clearInterval(macro5mInterval);
-        macro5mRemainingSec = seconds;
-        const panel = document.getElementById('macro5m-active-panel');
-        const startBtn = document.getElementById('btn-macro5m-start');
-        panel.classList.remove('hidden');
-        startBtn.classList.add('hidden');
-
-        if (!skipSequence) {
-          // Bước 1: Bật nguồn xe
-          macro5mStep = 1;
-          updateMacroStepBadges();
-          await dispatchOverDriveApi('power', { on: true, enable: true });
-          state.powerOn = true;
-          saveState();
-          renderAllUI();
-          await sleep(450);
-
-          // Bước 2: Bật điều hoà 22°C
-          macro5mStep = 2;
-          updateMacroStepBadges();
-          state.acTemp = 22;
-          await dispatchOverDriveApi('climate', { on: true, enable: true, temp: 22 });
-          state.acOn = true;
-          state.cabinTemp = Math.max(22, state.cabinTemp - 2);
-          saveState();
-          renderAllUI();
-          await sleep(450);
-
-          // Bước 3: Mở 4 cửa sổ 20%
-          macro5mStep = 3;
-          updateMacroStepBadges();
-          await dispatchOverDriveApi('windows', { position: 20, fl: 20, fr: 20, rl: 20, rr: 20 });
-          state.windows = { fl: 20, fr: 20, rl: 20, rr: 20 };
-          saveState();
-          renderAllUI();
-          await sleep(300);
-        }
-
-        macro5mStep = 4;
-        updateMacroStepBadges();
-        showToast('Đang thoát nhiệt 5 phút, tự tắt nguồn khi hết giờ', 'cyan');
-        document.getElementById('macro5m-countdown-text').textContent = formatMMSS(macro5mRemainingSec);
-
-        macro5mInterval = setInterval(async () => {
-          if (macro5mRemainingSec > 1) {
-            macro5mRemainingSec--;
-            document.getElementById('macro5m-countdown-text').textContent = formatMMSS(macro5mRemainingSec);
-          } else {
-            await finishMacro5Minutes(true);
-          }
-        }, 1000);
-      }
-
-      async function finishMacro5Minutes(isAutoTimeout = true) {
-        clearInterval(macro5mInterval);
-        macro5mInterval = null;
-        macro5mRemainingSec = 0;
-        macro5mStep = 0;
-
-        // Tự động đóng kín 4 kính về 0%, tắt điều hoà và tắt nguồn xe
-        await dispatchOverDriveApi('windows', { position: 0, fl: 0, fr: 0, rl: 0, rr: 0 });
-        state.windows = { fl: 0, fr: 0, rl: 0, rr: 0 };
-
-        await dispatchOverDriveApi('climate', { on: false, enable: false });
-        state.acOn = false;
-
-        await dispatchOverDriveApi('power', { on: false, enable: false });
-        state.powerOn = false;
-
-        document.getElementById('macro5m-active-panel').classList.add('hidden');
-        document.getElementById('btn-macro5m-start').classList.remove('hidden');
-
-        saveState();
-        renderAllUI();
-        showToast(
-          isAutoTimeout
-            ? 'Hết 5 phút: Đã lên kín 4 kính & tự tắt nguồn xe!'
-            : 'Đã dừng: Đã đóng kín 4 kính & tắt nguồn xe',
-          'emerald'
-        );
-      }
-
-      function updateMacroStepBadges() {
-        const s1 = document.getElementById('macro-step-1');
-        const s2 = document.getElementById('macro-step-2');
-        const s3 = document.getElementById('macro-step-3');
-
-        const activeStyle = 'py-1.5 px-1 rounded-lg bg-cyan-500 text-slate-950 font-extrabold';
-        const doneStyle = 'py-1.5 px-1 rounded-lg bg-emerald-500/20 text-emerald-400 border border-emerald-500/35';
-        const idleStyle = 'py-1.5 px-1 rounded-lg bg-white/5 text-slate-400 border border-white/5';
-
-        s1.className = macro5mStep === 1 ? activeStyle : macro5mStep > 1 ? doneStyle : idleStyle;
-        s2.className = macro5mStep === 2 ? activeStyle : macro5mStep > 2 ? doneStyle : idleStyle;
-        s3.className = macro5mStep === 3 ? activeStyle : macro5mStep > 3 ? doneStyle : idleStyle;
-      }
-
-      function sleep(ms) {
-        return new Promise(resolve => setTimeout(resolve, ms));
-      }
-
-      /* =====================================================================
-         8. KÍCH HOẠT TỰ ĐỘNG HOÁ THEO SỰ KIỆN
-         ===================================================================== */
-      function runTriggerAutomations(triggerType) {
-        const matched = state.automations.filter(a => a.enabled && a.trigger === triggerType);
-        matched.forEach(rule => {
-          executeActionList(rule.actions, rule.autoOffMinutes, rule.name);
-        });
-      }
-
-      /* =====================================================================
-         9. RENDER TOÀN BỘ GIAO DIỆN BUỒNG LÁI
-         ===================================================================== */
-      function renderAllUI() {
-        // Header
-        document.getElementById('header-car-name').textContent = state.carName;
-        document.getElementById('header-plate-badge').textContent = state.carPlate;
-
-        const powerBadge = document.getElementById('header-power-badge');
-        if (state.powerOn) {
-          powerBadge.textContent = 'NGUỒN: ON';
-          powerBadge.className = 'px-2.5 py-1 rounded-full text-[11px] font-extrabold tracking-wide border bg-cyan-500/20 border-cyan-400/50 text-cyan-300';
-        } else {
-          powerBadge.textContent = 'NGUỒN: OFF';
-          powerBadge.className = 'px-2.5 py-1 rounded-full text-[11px] font-extrabold tracking-wide border bg-slate-800/80 border-white/10 text-slate-400';
-        }
-
-        const connDot = document.getElementById('conn-status-dot');
-        const connLabel = document.getElementById('conn-status-label');
-        const modeText = document.getElementById('mode-switch-text');
-        const modeIcon = document.getElementById('mode-switch-icon');
-
-        if (state.mode === 'live') {
-          connDot.className = 'w-2 h-2 rounded-full bg-emerald-400 animate-pulse';
-          connLabel.textContent = state.workerUrl ? 'Xe thật • Qua Cloudflare Worker' : 'Xe thật (Chưa nhập Worker)';
-          modeText.textContent = 'Xe thật';
-          modeIcon.textContent = '📡';
-        } else {
-          connDot.className = 'w-2 h-2 rounded-full bg-amber-400';
-          connLabel.textContent = 'Chế độ Mô phỏng (Demo)';
-          modeText.textContent = 'Demo';
-          modeIcon.textContent = '⚡';
-        }
-
-        // Pin & Nhiệt độ
-        document.getElementById('battery-pct-text').textContent = `${state.battery}%`;
-        document.getElementById('range-km-text').textContent = `~${state.rangeKm} km`;
-        document.getElementById('battery-bar-fill').style.width = `${state.battery}%`;
-        document.getElementById('cabin-temp-text').textContent = `${state.cabinTemp}°C`;
-        document.getElementById('outdoor-temp-text').textContent = `${state.outdoorTemp}°C`;
-
-        // Sơ đồ xe BYD M6: Hào quang gầm xe khi bật nguồn
-        document.getElementById('svg-underbody-glow').setAttribute(
-          'fill',
-          state.powerOn ? 'rgba(0, 210, 255, 0.14)' : 'rgba(148, 163, 184, 0.04)'
-        );
-
-        // 4 Kính cửa sổ trên sơ đồ xe & bảng nút bấm
-        const winKeys = ['fl', 'fr', 'rl', 'rr'];
-        let maxWinOpen = 0;
-        winKeys.forEach(k => {
-          const pct = Number(state.windows[k]) || 0;
-          if (pct > maxWinOpen) maxWinOpen = pct;
-
-          const labelEl = document.getElementById(`win-${k}-label`);
-          const btnValEl = document.getElementById(`btn-win-${k}-val`);
-          const svgLine = document.getElementById(`svg-win-${k}`);
-
-          if (pct === 0) {
-            labelEl.textContent = 'Kín 0%';
-            labelEl.className = 'text-xs font-extrabold tabular-nums text-emerald-400';
-            svgLine.setAttribute('stroke', '#334155');
-          } else {
-            labelEl.textContent = `Mở ${pct}%`;
-            labelEl.className = 'text-xs font-extrabold tabular-nums text-cyan-400';
-            svgLine.setAttribute('stroke', '#00D2FF');
-          }
-          btnValEl.textContent = `${pct}%`;
-        });
-
-        // Trạng thái Khoá cửa & Dải tóm tắt
-        const lockBadge = document.getElementById('vehicle-lock-badge');
-        const lockBtn = document.getElementById('btn-lock-toggle');
-        const lockIcon = document.getElementById('lock-icon-box');
-        const lockTitle = document.getElementById('lock-btn-title');
-        const lockSub = document.getElementById('lock-btn-sub');
-
-        if (state.locked) {
-          lockBadge.className = 'px-2.5 py-1 rounded-full font-bold flex items-center gap-1.5 bg-emerald-500/15 text-emerald-400 border border-emerald-500/30';
-          lockBadge.textContent = '🔒 Đã khoá cửa';
-          lockBtn.style.borderColor = 'rgba(16, 185, 129, 0.35)';
-          lockIcon.className = 'w-11 h-11 rounded-2xl flex items-center justify-center text-xl bg-emerald-500/15 text-emerald-400';
-          lockIcon.textContent = '🔒';
-          lockTitle.textContent = 'Đã khoá cửa';
-          lockSub.textContent = 'Chạm để mở khoá';
-        } else {
-          lockBadge.className = 'px-2.5 py-1 rounded-full font-bold flex items-center gap-1.5 bg-amber-500/15 text-amber-400 border border-amber-500/30';
-          lockBadge.textContent = '🔓 Đang mở khoá';
-          lockBtn.style.borderColor = 'rgba(245, 158, 11, 0.45)';
-          lockIcon.className = 'w-11 h-11 rounded-2xl flex items-center justify-center text-xl bg-amber-500/15 text-amber-400';
-          lockIcon.textContent = '🔓';
-          lockTitle.textContent = 'Đang mở khoá';
-          lockSub.textContent = 'Chạm để khoá xe';
-        }
-
-        document.getElementById('vehicle-summary-badge').textContent =
-          `Kính: ${maxWinOpen > 0 ? 'Mở ' + maxWinOpen + '%' : 'Kín 0%'} • A/C: ${state.acOn ? state.acTemp + '°C' : 'Tắt'}`;
-
-        // Đèn Hazard khẩn cấp
-        const hazardBtn = document.getElementById('btn-hazard-toggle');
-        const hazardIcon = document.getElementById('hazard-icon-box');
-        const hazardTitle = document.getElementById('hazard-btn-title');
-        const hazardSub = document.getElementById('hazard-btn-sub');
-        const svgHazard = document.getElementById('svg-hazard-lights');
-
-        if (state.hazardOn) {
-          hazardBtn.style.borderColor = 'rgba(245, 158, 11, 0.75)';
-          hazardIcon.className = 'w-11 h-11 rounded-2xl flex items-center justify-center text-xl bg-amber-500 text-slate-950 hazard-blinking';
-          hazardTitle.textContent = 'Đèn Hazard: BẬT';
-          hazardSub.textContent = 'Đang nháy cảnh báo';
-          svgHazard.classList.remove('opacity-15');
-          svgHazard.classList.add('hazard-blinking');
-        } else {
-          hazardBtn.style.borderColor = 'rgba(245, 158, 11, 0.25)';
-          hazardIcon.className = 'w-11 h-11 rounded-2xl flex items-center justify-center text-xl bg-amber-500/15 text-amber-400 border border-amber-500/30';
-          hazardTitle.textContent = 'Đèn Hazard: Tắt';
-          hazardSub.textContent = 'Cảnh báo khẩn cấp';
-          svgHazard.classList.add('opacity-15');
-          svgHazard.classList.remove('hazard-blinking');
-        }
-
-        // Nút Nguồn xe
-        const powerBtn = document.getElementById('btn-power-toggle');
-        const powerIcon = document.getElementById('power-icon-box');
-        const powerTitle = document.getElementById('power-btn-title');
-        const powerSub = document.getElementById('power-btn-sub');
-
-        if (state.powerOn) {
-          powerBtn.style.borderColor = 'rgba(0, 210, 255, 0.5)';
-          powerIcon.className = 'w-11 h-11 rounded-2xl flex items-center justify-center text-xl bg-cyan-500 text-slate-950 font-bold';
-          powerTitle.textContent = 'Nguồn xe: BẬT';
-          powerSub.textContent = 'Hệ thống đang hoạt động';
-        } else {
-          powerBtn.style.borderColor = 'var(--border-subtle)';
-          powerIcon.className = 'w-11 h-11 rounded-2xl flex items-center justify-center text-xl bg-slate-800 text-slate-300 border border-white/10';
-          powerTitle.textContent = 'Nguồn xe: Tắt';
-          powerSub.textContent = 'Khởi động hệ thống';
-        }
-
-        // Nút Điều hoà A/C
-        const acBtn = document.getElementById('btn-ac-toggle');
-        const acTitle = document.getElementById('ac-btn-title');
-        const acSub = document.getElementById('ac-btn-sub');
-        const svgAirflow = document.getElementById('svg-ac-airflow');
-
-        if (state.acOn) {
-          acBtn.style.borderColor = 'rgba(0, 210, 255, 0.5)';
-          acTitle.textContent = `Điều hoà: ${state.acTemp}°C`;
-          acSub.textContent = 'Đang làm mát cabin';
-          svgAirflow.classList.remove('hidden');
-        } else {
-          acBtn.style.borderColor = 'var(--border-subtle)';
-          acTitle.textContent = 'Điều hoà: Tắt';
-          acSub.textContent = 'Làm mát từ xa';
-          svgAirflow.classList.add('hidden');
-        }
-
-        document.getElementById('ac-temp-display').textContent = `${state.acTemp}°C`;
-        document.getElementById('ac-temp-slider').value = state.acTemp;
-
-        // Render Phím nút nhanh, Khoá ĐT, Tự động hoá
-        renderQuickShortcuts();
-        renderPhoneKeyUI();
-        renderAutomationsList();
-      }
-
-      /* =====================================================================
-         10. RENDER PHÍM NÚT NHANH (QUICK SHORTCUTS)
-         ===================================================================== */
-      function renderQuickShortcuts() {
-        const grid = document.getElementById('home-quick-shortcuts-grid');
-        grid.innerHTML = state.shortcuts.map(sc => {
-          const actionNames = sc.actions
-            .map(id => AVAILABLE_ACTIONS.find(a => a.id === id)?.label || id)
-            .join(' + ');
-
-          return `
-            <div class="p-3 rounded-2xl bg-white/5 border border-white/10 flex flex-col justify-between gap-2">
-              <div class="flex items-start justify-between gap-1">
-                <button type="button" data-run-sc="${sc.id}" class="tap-btn text-left flex-1 min-w-0">
-                  <div class="flex items-center gap-1.5">
-                    <span class="text-lg">${escapeHtml(sc.icon)}</span>
-                    <span class="text-xs font-extrabold text-white truncate">${escapeHtml(sc.name)}</span>
-                  </div>
-                  <p class="text-[10px] text-slate-400 mt-1 line-clamp-2">${escapeHtml(actionNames)}</p>
-                </button>
-                <button type="button" data-del-sc="${sc.id}" aria-label="Xoá phím nhanh"
-                        class="text-slate-500 hover:text-red-400 text-xs px-1 font-bold">✕</button>
-              </div>
-            </div>
-          `;
-        }).join('');
-
-        grid.querySelectorAll('[data-run-sc]').forEach(btn => {
-          btn.addEventListener('click', () => {
-            const sc = state.shortcuts.find(s => s.id === btn.getAttribute('data-run-sc'));
-            if (sc) executeActionList(sc.actions, sc.autoOffMinutes || 0, sc.name);
+        if (d.tyres) {
+          ['fl', 'fr', 'rl', 'rr'].forEach(k => {
+            if (d.tyres[k]) app.tyres[k] = `${d.tyres[k].psi} PSI • ${d.tyres[k].temperatureC}°C`;
           });
-        });
-
-        grid.querySelectorAll('[data-del-sc]').forEach(btn => {
-          btn.addEventListener('click', () => {
-            const id = btn.getAttribute('data-del-sc');
-            state.shortcuts = state.shortcuts.filter(s => s.id !== id);
-            saveState();
-            renderQuickShortcuts();
-            showToast('Đã xoá phím nút nhanh');
-          });
-        });
-      }
-
-      /* =====================================================================
-         11. RENDER CHÌA KHOÁ ĐIỆN THOẠI IPHONE (PHONE KEY)
-         ===================================================================== */
-      function renderPhoneKeyUI() {
-        document.getElementById('phone-device-id-text').textContent = state.deviceKey;
-
-        const proxSw = document.getElementById('proximity-switch');
-        proxSw.classList.toggle('on', state.proximityEnabled);
-
-        document.querySelectorAll('.radius-btn').forEach(btn => {
-          const r = Number(btn.getAttribute('data-radius'));
-          if (r === state.proximityRadius) {
-            btn.className = 'radius-btn tap-btn py-2 rounded-xl text-xs font-extrabold bg-cyan-500 text-slate-950';
-          } else {
-            btn.className = 'radius-btn tap-btn py-2 rounded-xl text-xs font-bold bg-white/10 text-slate-300';
-          }
-        });
-
-        document.getElementById('sim-distance-slider').value = state.simDistance;
-        document.getElementById('sim-distance-text').textContent = `${state.simDistance} m`;
-        document.getElementById('radius-marker-label').textContent = `Ngưỡng: ${state.proximityRadius}m`;
-
-        const statusEl = document.getElementById('proximity-live-status');
-        if (!state.proximityEnabled) {
-          statusEl.textContent = 'Trạng thái: Đang tắt tự động mở/khoá theo khoảng cách.';
-          statusEl.className = 'text-xs font-semibold text-slate-500 pt-1 border-t border-white/5';
-        } else if (state.simDistance <= state.proximityRadius) {
-          statusEl.textContent = `Trạng thái: iPhone ở trong vùng ${state.proximityRadius}m → Đã tự động MỞ KHOÁ xe.`;
-          statusEl.className = 'text-xs font-semibold text-emerald-400 pt-1 border-t border-white/5';
-        } else {
-          statusEl.textContent = `Trạng thái: iPhone ở ngoài vùng ${state.proximityRadius}m → Đã tự động KHOÁ cửa xe.`;
-          statusEl.className = 'text-xs font-semibold text-amber-400 pt-1 border-t border-white/5';
         }
+        saveApp();
+        renderUI();
+        setStatus(`Đã đồng bộ • Pin ${app.soc}% (${app.rangeKm} km)`);
+      } else if (app.mode === 'demo') {
+        setStatus('Đang ở chế độ Mô phỏng (Demo)');
+      } else {
+        setStatus(`Chưa đọc được dữ liệu (HTTP ${res.status || 'ERR'})`);
       }
+    }
 
-      function handleDistanceChange(newDist) {
-        state.simDistance = newDist;
-        const isNowInside = newDist <= state.proximityRadius;
-
-        if (state.proximityEnabled && isNowInside !== wasInsideRadius) {
-          if (isNowInside && state.locked) {
-            executeActionList(['unlock'], 0, `Phone Key (${newDist}m): Tự mở khoá`);
-            runTriggerAutomations('proximity_near');
-          } else if (!isNowInside && !state.locked) {
-            executeActionList(['lock'], 0, `Phone Key (${newDist}m): Tự khoá cửa`);
-          }
-        }
-        wasInsideRadius = isNowInside;
-        saveState();
-        renderAllUI();
+    async function toggleHazard() {
+      const next = !app.hazard;
+      setStatus(next ? 'Đang bật Đèn Hazard...' : 'Đang tắt Đèn Hazard...');
+      const res = await callVehicleApi('/api/vehicle/hazard', { enable: next, on: next });
+      if (res.ok) {
+        app.hazard = next;
+        saveApp();
+        renderUI();
+        setStatus(next ? '⚠️ Đã BẬT Đèn Hazard trên xe' : 'Đã TẮT Đèn Hazard');
+      } else {
+        setStatus(`Lỗi bật Hazard (HTTP ${res.status || 'ERR'})`);
       }
+    }
 
-      /* =====================================================================
-         12. RENDER TỰ ĐỘNG HOÁ (AUTOMATIONS) & URL SHORTCUTS IPHONE
-         ===================================================================== */
-      function renderAutomationsList() {
-        const list = document.getElementById('automations-list');
-        list.innerHTML = state.automations.map(rule => {
-          const actionNames = rule.actions
-            .map(id => AVAILABLE_ACTIONS.find(a => a.id === id)?.label || id)
-            .join(' → ');
-
-          return `
-            <article class="cockpit-card p-4 space-y-2.5">
-              <div class="flex items-start justify-between gap-3">
-                <div class="space-y-1 flex-1 min-w-0">
-                  <span class="text-[10px] font-bold uppercase tracking-wider text-cyan-400">
-                    ${escapeHtml(rule.triggerLabel)}
-                  </span>
-                  <h3 class="text-sm font-extrabold text-white">${escapeHtml(rule.name)}</h3>
-                  <p class="text-xs text-slate-400">
-                    Hành động: <strong class="text-slate-200">${escapeHtml(actionNames)}</strong>
-                    ${rule.autoOffMinutes > 0 ? ` • Tự tắt sau ${rule.autoOffMinutes}p` : ''}
-                  </p>
-                </div>
-
-                <div data-toggle-auto="${rule.id}" class="ios-switch ${rule.enabled ? 'on' : ''}"></div>
-              </div>
-
-              <div class="pt-2 border-t border-white/5 flex items-center justify-between">
-                <button type="button" data-run-auto="${rule.id}"
-                        class="tap-btn px-3 py-1.5 rounded-lg text-xs font-extrabold bg-cyan-500/15 text-cyan-300">
-                  ▶ Chạy thử ngay
-                </button>
-                <button type="button" data-del-auto="${rule.id}"
-                        class="tap-btn px-2.5 py-1.5 rounded-lg text-xs font-semibold text-red-400">
-                  Xoá
-                </button>
-              </div>
-            </article>
-          `;
-        }).join('');
-
-        list.querySelectorAll('[data-toggle-auto]').forEach(sw => {
-          sw.addEventListener('click', () => {
-            const id = sw.getAttribute('data-toggle-auto');
-            state.automations = state.automations.map(a => a.id === id ? { ...a, enabled: !a.enabled } : a);
-            saveState();
-            renderAutomationsList();
-            showToast('Đã cập nhật trạng thái tự động hoá');
-          });
-        });
-
-        list.querySelectorAll('[data-run-auto]').forEach(btn => {
-          btn.addEventListener('click', () => {
-            const rule = state.automations.find(a => a.id === btn.getAttribute('data-run-auto'));
-            if (rule) executeActionList(rule.actions, rule.autoOffMinutes, rule.name);
-          });
-        });
-
-        list.querySelectorAll('[data-del-auto]').forEach(btn => {
-          btn.addEventListener('click', () => {
-            const id = btn.getAttribute('data-del-auto');
-            state.automations = state.automations.filter(a => a.id !== id);
-            saveState();
-            renderAutomationsList();
-            showToast('Đã xoá tự động hoá');
-          });
-        });
-
-        // Render danh sách URL Parameter cho app Phím tắt iPhone
-        const basePageUrl = window.location.href.split('?')[0].split('#')[0];
-        const urlActions = [
-          { param: 'macro5m', label: 'Thoát nhiệt 5 phút (Nguồn + A/C + Kính 20%)' },
-          { param: 'unlock', label: 'Mở khoá cửa BYD M6' },
-          { param: 'lock', label: 'Khoá cửa & Lên kín 4 kính' },
-          { param: 'hazard', label: 'Bật/Tắt Đèn Hazard khẩn cấp' }
-        ];
-
-        const urlContainer = document.getElementById('url-shortcuts-list');
-        urlContainer.innerHTML = urlActions.map(item => {
-          const fullUrl = `${basePageUrl}?action=${item.param}`;
-          return `
-            <div class="p-2.5 rounded-xl bg-black/45 border border-white/10 flex items-center justify-between gap-2">
-              <div class="min-w-0">
-                <p class="text-xs font-bold text-white truncate">${item.label}</p>
-                <p class="text-[11px] font-mono text-cyan-400 truncate">${fullUrl}</p>
-              </div>
-              <button type="button" data-copy-url="${fullUrl}"
-                      class="tap-btn px-2.5 py-1.5 rounded-lg text-xs font-extrabold bg-white/10 text-white shrink-0">
-                Sao chép
-              </button>
-            </div>
-          `;
-        }).join('');
-
-        urlContainer.querySelectorAll('[data-copy-url]').forEach(btn => {
-          btn.addEventListener('click', () => {
-            const url = btn.getAttribute('data-copy-url');
-            const ta = document.createElement('textarea');
-            ta.value = url;
-            ta.style.position = 'fixed';
-            ta.style.opacity = '0';
-            document.body.appendChild(ta);
-            ta.select();
-            document.execCommand('copy');
-            document.body.removeChild(ta);
-            showToast('Đã sao chép URL cho Phím tắt iPhone!', 'emerald');
-          });
-        });
+    async function sendLockCmd(shouldLock) {
+      setStatus(shouldLock ? 'Đang gửi lệnh khoá cửa...' : 'Đang gửi lệnh mở khoá...');
+      const res = await callVehicleApi('/api/vehicle/lock', { lock: shouldLock });
+      if (res.ok) {
+        app.locked = shouldLock;
+        saveApp();
+        renderUI();
+        setStatus(shouldLock ? '🔒 Đã KHOÁ cửa BYD M6' : '🔓 Đã MỞ KHOÁ cửa BYD M6');
+      } else {
+        setStatus(`Lỗi lệnh khoá cửa (HTTP ${res.status || 'ERR'})`);
       }
+    }
 
-      /* =====================================================================
-         13. XỬ LÝ URL PARAMETER (?action=macro5m / unlock / hazard / lock)
-         ===================================================================== */
-      function processUrlActionParam() {
-        try {
-          const params = new URLSearchParams(window.location.search);
-          const action = (params.get('action') || '').toLowerCase();
-          if (!action) return;
+    function toggleLock() { sendLockCmd(!app.locked); }
 
-          setTimeout(() => {
-            if (action === 'macro5m') {
-              startMacro5Minutes(300);
-            } else if (action === 'unlock') {
-              executeActionList(['unlock'], 0, 'Shortcut: Mở khoá cửa');
-            } else if (action === 'lock') {
-              executeActionList(['win_0', 'lock'], 0, 'Shortcut: Khoá xe & Lên kín kính');
-            } else if (action === 'hazard') {
-              state.hazardOn = !state.hazardOn;
-              dispatchOverDriveApi('hazard', { on: state.hazardOn, enable: state.hazardOn });
-              saveState();
-              renderAllUI();
-              showToast(state.hazardOn ? 'Shortcut: Đã BẬT Đèn Hazard' : 'Shortcut: Đã TẮT Đèn Hazard', 'amber');
-            }
-          }, 350);
-        } catch (e) {
-          console.error('Lỗi đọc URL parameter:', e);
-        }
+    async function toggleAC() {
+      const next = !app.acOn;
+      setStatus(next ? 'Đang bật điều hoà 22°C...' : 'Đang tắt điều hoà...');
+      const res = await callVehicleApi('/api/vehicle/climate', { enable: next, on: next, temp: 22 });
+      if (res.ok) {
+        app.acOn = next;
+        if (next) app.powerOn = true;
+        saveApp();
+        renderUI();
+        setStatus(next ? '❄️ Đã BẬT điều hoà 22°C' : 'Đã TẮT điều hoà');
+      } else {
+        setStatus(`Lỗi điều hoà (HTTP ${res.status || 'ERR'})`);
       }
+    }
 
-      /* =====================================================================
-         14. CHUYỂN TAB & TIỆN ÍCH CHUNG
-         ===================================================================== */
-      function switchTab(tabName) {
-        ['cockpit', 'phonekey', 'automations', 'connection'].forEach(t => {
-          document.getElementById(`tab-${t}`).classList.toggle('hidden', t !== tabName);
-        });
-
-        document.querySelectorAll('.nav-tab-btn').forEach(btn => {
-          const active = btn.getAttribute('data-tab') === tabName;
-          btn.className = `nav-tab-btn flex flex-col items-center justify-center py-0.5 font-semibold ${active ? 'text-cyan-400' : 'text-slate-400'}`;
-        });
+    async function toggleWindows20() {
+      const isOpen = app.win.lf > 0 || app.win.rf > 0;
+      const pct = isOpen ? 0 : 20;
+      setStatus(pct > 0 ? 'Đang mở 4 kính 20%...' : 'Đang đóng kín 4 kính...');
+      const res = await callVehicleApi('/api/vehicle/windows', { position: pct, lf: pct, rf: pct, lr: pct, rr: pct });
+      if (res.ok) {
+        app.win = { lf: pct, rf: pct, lr: pct, rr: pct };
+        saveApp();
+        renderUI();
+        setStatus(pct > 0 ? '🪟 Đã mở 4 kính 20%' : '🪟 Đã đóng kín 4 kính 0%');
+      } else {
+        setStatus(`Lỗi chỉnh kính (HTTP ${res.status || 'ERR'})`);
       }
+    }
 
-      function renderActionCheckboxes(containerId, defaultChecked = []) {
-        const container = document.getElementById(containerId);
-        container.innerHTML = AVAILABLE_ACTIONS.map(act => `
-          <label class="flex items-center gap-2 p-2 rounded-xl bg-black/40 border border-white/10 cursor-pointer">
-            <input type="checkbox" value="${act.id}" ${defaultChecked.includes(act.id) ? 'checked' : ''}
-                   class="w-4 h-4 accent-cyan-400" />
-            <span class="text-slate-200 font-semibold">${act.label}</span>
-          </label>
-        `).join('');
+    async function startMacro5m(seconds) {
+      clearInterval(macroTimer);
+      macroSec = seconds;
+      document.getElementById('macro-timer-box').classList.remove('hidden');
+      document.getElementById('btn-macro-start').classList.add('hidden');
+      setStatus('Bước 1/3: Bật nguồn xe...');
+      await callVehicleApi('/api/vehicle/power', { enable: true, on: true });
+      app.powerOn = true;
+      setStatus('Bước 2/3: Bật điều hoà 22°C...');
+      await callVehicleApi('/api/vehicle/climate', { enable: true, on: true, temp: 22 });
+      app.acOn = true;
+      setStatus('Bước 3/3: Mở 4 cửa sổ 20%...');
+      await callVehicleApi('/api/vehicle/windows', { position: 20, lf: 20, rf: 20, lr: 20, rr: 20 });
+      app.win = { lf: 20, rf: 20, lr: 20, rr: 20 };
+      saveApp();
+      renderUI();
+      setStatus('Đang thoát nhiệt 5p • Tự tắt nguồn khi hết giờ');
+      updateCountdownText();
+      macroTimer = setInterval(() => {
+        if (macroSec > 1) { macroSec--; updateCountdownText(); }
+        else { stopMacro5m(true); }
+      }, 1000);
+    }
+
+    function extendMacro5m() {
+      macroSec += 300;
+      updateCountdownText();
+      setStatus('Đã cộng thêm +5 phút thoát nhiệt');
+    }
+
+    async function stopMacro5m(autoDone) {
+      clearInterval(macroTimer);
+      macroTimer = null;
+      macroSec = 0;
+      document.getElementById('macro-timer-box').classList.add('hidden');
+      document.getElementById('btn-macro-start').classList.remove('hidden');
+      setStatus('Đang đóng kín 4 kính & tắt nguồn xe...');
+      await callVehicleApi('/api/vehicle/windows', { position: 0, lf: 0, rf: 0, lr: 0, rr: 0 });
+      await callVehicleApi('/api/vehicle/climate', { enable: false, on: false });
+      await callVehicleApi('/api/vehicle/power', { enable: false, on: false });
+      app.win = { lf: 0, rf: 0, lr: 0, rr: 0 };
+      app.acOn = false;
+      app.powerOn = false;
+      saveApp();
+      renderUI();
+      setStatus(autoDone ? 'Hết 5p: Đã lên kín kính & tắt nguồn!' : 'Đã dừng: Đóng kín kính & tắt nguồn');
+    }
+
+    async function runSafeLeave() {
+      setStatus('Đang chạy kịch bản Rời xe an toàn...');
+      await callVehicleApi('/api/vehicle/windows', { position: 0, lf: 0, rf: 0, lr: 0, rr: 0 });
+      await callVehicleApi('/api/vehicle/climate', { enable: false, on: false });
+      await callVehicleApi('/api/vehicle/lock', { lock: true });
+      app.win = { lf: 0, rf: 0, lr: 0, rr: 0 };
+      app.acOn = false;
+      app.locked = true;
+      saveApp();
+      renderUI();
+      setStatus('🛡️ Đã lên kín kính, tắt A/C và khoá xe');
+    }
+
+    function updateCountdownText() {
+      const m = String(Math.floor(macroSec / 60)).padStart(2, '0');
+      const s = String(macroSec % 60).padStart(2, '0');
+      document.getElementById('macro-countdown').textContent = `${m}:${s}`;
+    }
+
+    function toggleMode() {
+      app.mode = app.mode === 'live' ? 'demo' : 'live';
+      saveApp();
+      renderUI();
+      setStatus(app.mode === 'live' ? 'Đã bật chế độ Xe thật (Live)' : 'Đã chuyển sang Mô phỏng (Demo)');
+      if (app.mode === 'live') syncCarState();
+    }
+
+    function toggleProximity() {
+      app.proxOn = !app.proxOn;
+      saveApp();
+      renderUI();
+    }
+
+    function setRadius(r) {
+      app.radius = r;
+      wasInside = app.simDist <= r;
+      saveApp();
+      renderUI();
+    }
+
+    function onSimDistance(val) {
+      app.simDist = Number(val);
+      document.getElementById('txt-sim-dist').textContent = `${app.simDist} m`;
+      const inside = app.simDist <= app.radius;
+      if (app.proxOn && inside !== wasInside) {
+        sendLockCmd(!inside);
       }
+      wasInside = inside;
+    }
 
-      function escapeHtml(str) {
-        return String(str).replace(/[&<>"']/g, m => ({
-          '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
-        }[m]));
-      }
+    function saveConnAndTest() {
+      app.workerUrl = document.getElementById('inp-worker').value.trim();
+      app.zrokUrl = document.getElementById('inp-zrok').value.trim();
+      app.accessCode = document.getElementById('inp-code').value.trim();
+      app.mode = 'live';
+      saveApp();
+      renderUI();
+      syncCarState();
+    }
 
-      /* =====================================================================
-         15. KHỞI CHẠY ỨNG DỤNG & GẮN SỰ KIỆN
-         ===================================================================== */
-      window.addEventListener('DOMContentLoaded', () => {
-        generateAppleTouchIcon();
-        loadState();
-
-        // Điền cấu hình đã lưu vào Tab Kết nối
-        document.getElementById('input-worker-url').value = state.workerUrl;
-        document.getElementById('input-zrok-url').value = state.zrokUrl;
-        document.getElementById('input-access-code').value = state.accessCode;
-        document.getElementById('input-device-id').value = state.vehicleDeviceId;
-        document.getElementById('input-car-name').value = state.carName;
-        document.getElementById('input-car-plate').value = state.carPlate;
-
-        document.getElementById('ep-state').value = state.endpoints.state;
-        document.getElementById('ep-power').value = state.endpoints.power;
-        document.getElementById('ep-climate').value = state.endpoints.climate;
-        document.getElementById('ep-windows').value = state.endpoints.windows;
-        document.getElementById('ep-hazard').value = state.endpoints.hazard;
-        document.getElementById('ep-lock').value = state.endpoints.lock;
-
-        renderAllUI();
-        processUrlActionParam();
-
-        // Nút chuyển nhanh Demo / Xe thật trên Header
-        document.getElementById('mode-switch-btn').addEventListener('click', () => {
-          if (state.mode === 'demo' && !normalizeUrl(state.workerUrl)) {
-            switchTab('connection');
-            showToast('Nhập Cloudflare Worker URL để kết nối xe thật', 'amber');
-            return;
-          }
-          state.mode = state.mode === 'demo' ? 'live' : 'demo';
-          saveState();
-          renderAllUI();
-          showToast(state.mode === 'live' ? 'Đã chuyển sang Xe thật (Qua Worker)' : 'Đã bật chế độ Mô phỏng Demo');
-          if (state.mode === 'live') syncVehicleStateFromCar();
-        });
-
-        document.getElementById('btn-sync-vehicle-state').addEventListener('click', syncVehicleStateFromCar);
-
-        // Nút Hiện / Ẩn Mã truy cập
-        document.getElementById('toggle-pin-visibility-btn').addEventListener('click', () => {
-          const pinInput = document.getElementById('input-access-code');
-          const btn = document.getElementById('toggle-pin-visibility-btn');
-          if (pinInput.type === 'password') {
-            pinInput.type = 'text';
-            btn.textContent = 'Ẩn';
-          } else {
-            pinInput.type = 'password';
-            btn.textContent = 'Hiện';
-          }
-        });
-
-        document.getElementById('btn-clear-api-log').addEventListener('click', () => {
-          document.getElementById('api-live-log').innerHTML = '<p class="text-slate-500">Đã xoá nhật ký...</p>';
-        });
-
-        // Nút Một Chạm: Bật nguồn • Bật điều hoà • Mở 4 cửa sổ 20% (5 phút)
-        document.getElementById('btn-macro5m-start').addEventListener('click', () => startMacro5Minutes(300));
-        document.getElementById('btn-macro5m-extend').addEventListener('click', () => {
-          macro5mRemainingSec += 300;
-          document.getElementById('macro5m-countdown-text').textContent = formatMMSS(macro5mRemainingSec);
-          showToast('Đã gia hạn thêm +5 phút thoát nhiệt', 'cyan');
-        });
-        document.getElementById('btn-macro5m-stop').addEventListener('click', () => finishMacro5Minutes(false));
-
-        // Nút Đèn Hazard khẩn cấp
-        document.getElementById('btn-hazard-toggle').addEventListener('click', async () => {
-          const next = !state.hazardOn;
-          const res = await dispatchOverDriveApi('hazard', { on: next, enable: next });
-          if (res.ok) {
-            state.hazardOn = next;
-            saveState();
-            renderAllUI();
-            showToast(next ? '⚠️ Đã BẬT Đèn Hazard khẩn cấp' : 'Đã tắt Đèn Hazard', next ? 'amber' : 'cyan');
-          }
-        });
-
-        // Nút Nguồn xe
-        document.getElementById('btn-power-toggle').addEventListener('click', async () => {
-          const next = !state.powerOn;
-          const res = await dispatchOverDriveApi('power', { on: next, enable: next });
-          if (res.ok) {
-            state.powerOn = next;
-            if (!next) state.acOn = false;
-            saveState();
-            renderAllUI();
-            showToast(next ? '⏻ Đã BẬT nguồn xe BYD M6' : 'Đã TẮT nguồn xe');
-          }
-        });
-
-        // Nút Khoá / Mở khoá cửa
-        document.getElementById('btn-lock-toggle').addEventListener('click', () => {
-          executeActionList([state.locked ? 'unlock' : 'lock'], 0, state.locked ? 'Mở khoá cửa' : 'Khoá cửa xe');
-        });
-
-        // Nút Bật / Tắt Điều hoà A/C
-        document.getElementById('btn-ac-toggle').addEventListener('click', () => {
-          executeActionList([state.acOn ? 'ac_off' : 'ac_on'], 0, state.acOn ? 'Tắt điều hoà' : `Bật điều hoà ${state.acTemp}°C`);
-        });
-
-        // Thanh trượt nhiệt độ A/C
-        document.getElementById('ac-temp-slider').addEventListener('input', (e) => {
-          state.acTemp = Number(e.target.value);
-          document.getElementById('ac-temp-display').textContent = `${state.acTemp}°C`;
-        });
-        document.getElementById('ac-temp-slider').addEventListener('change', async () => {
-          state.powerOn = true;
-          state.acOn = true;
-          await dispatchOverDriveApi('climate', { on: true, enable: true, temp: state.acTemp });
-          saveState();
-          renderAllUI();
-          showToast(`❄️ Đặt điều hoà ${state.acTemp}°C`);
-        });
-
-        // Nút chỉnh đồng loạt 4 kính (0%, 20%, 50%)
-        document.querySelectorAll('[data-all-win]').forEach(btn => {
-          btn.addEventListener('click', async () => {
-            const pct = Number(btn.getAttribute('data-all-win'));
-            await dispatchOverDriveApi('windows', { position: pct, fl: pct, fr: pct, rl: pct, rr: pct });
-            state.windows = { fl: pct, fr: pct, rl: pct, rr: pct };
-            saveState();
-            renderAllUI();
-            showToast(pct === 0 ? '🪟 Đã lên kín 4 kính (0%)' : `🪟 Đã mở 4 kính mức ${pct}%`);
-          });
-        });
-
-        // Nút chỉnh từng kính FL, FR, RL, RR xoay vòng 0% -> 20% -> 50% -> 0%
-        document.querySelectorAll('[data-single-win]').forEach(btn => {
-          btn.addEventListener('click', async () => {
-            const key = btn.getAttribute('data-single-win');
-            const cur = Number(state.windows[key]) || 0;
-            const next = cur === 0 ? 20 : cur === 20 ? 50 : 0;
-            state.windows[key] = next;
-            await dispatchOverDriveApi('windows', { ...state.windows });
-            saveState();
-            renderAllUI();
-          });
-        });
-
-        // Modal Thêm Phím Nút Nhanh
-        const scModal = document.getElementById('shortcut-modal');
-        document.getElementById('open-add-shortcut-btn').addEventListener('click', () => {
-          renderActionCheckboxes('sc-actions-checkboxes', ['power_on', 'ac_on']);
-          scModal.classList.remove('hidden');
-          scModal.classList.add('flex');
-        });
-        document.getElementById('close-shortcut-modal').addEventListener('click', () => {
-          scModal.classList.add('hidden');
-          scModal.classList.remove('flex');
-        });
-        document.getElementById('shortcut-form').addEventListener('submit', (e) => {
-          e.preventDefault();
-          const icon = document.getElementById('sc-icon-input').value.trim() || '⚡';
-          const name = document.getElementById('sc-name-input').value.trim();
-          const checked = Array.from(document.querySelectorAll('#sc-actions-checkboxes input:checked')).map(i => i.value);
-          if (!name || checked.length === 0) {
-            showToast('Nhập tên và chọn ít nhất 1 hành động', 'amber');
-            return;
-          }
-          state.shortcuts.push({
-            id: 'sc-' + Date.now(),
-            icon,
-            name,
-            actions: checked,
-            autoOffMinutes: 0,
-            showOnHome: true
-          });
-          saveState();
-          renderQuickShortcuts();
-          document.getElementById('sc-name-input').value = '';
-          scModal.classList.add('hidden');
-          scModal.classList.remove('flex');
-          showToast(`Đã thêm phím nhanh: ${name}`, 'emerald');
-        });
-
-        // Tab 2: Chìa khoá điện thoại iPhone (Phone Key)
-        document.getElementById('phonekey-unlock-btn').addEventListener('click', () => {
-          executeActionList(['unlock'], 0, 'Phone Key: Đã mở khoá BYD M6');
-        });
-        document.getElementById('phonekey-lock-btn').addEventListener('click', () => {
-          executeActionList(['lock'], 0, 'Phone Key: Đã khoá cửa BYD M6');
-        });
-
-        document.getElementById('proximity-switch').addEventListener('click', () => {
-          state.proximityEnabled = !state.proximityEnabled;
-          saveState();
-          renderPhoneKeyUI();
-          showToast(state.proximityEnabled ? 'Đã bật tự động mở/khoá theo khoảng cách' : 'Đã tắt tự động theo khoảng cách');
-        });
-
-        document.querySelectorAll('.radius-btn').forEach(btn => {
-          btn.addEventListener('click', () => {
-            state.proximityRadius = Number(btn.getAttribute('data-radius'));
-            wasInsideRadius = state.simDistance <= state.proximityRadius;
-            saveState();
-            renderPhoneKeyUI();
-          });
-        });
-
-        document.getElementById('sim-distance-slider').addEventListener('input', (e) => {
-          handleDistanceChange(Number(e.target.value));
-        });
-
-        document.getElementById('btn-gps-checkin').addEventListener('click', () => {
-          if (!('geolocation' in navigator)) {
-            showToast('Safari chưa hỗ trợ GPS ở chế độ này', 'amber');
-            return;
-          }
-          showToast('Đang lấy toạ độ GPS iPhone 14 Plus...', 'cyan');
-          navigator.geolocation.getCurrentPosition(
-            (pos) => {
-              const lat = pos.coords.latitude.toFixed(5);
-              const lng = pos.coords.longitude.toFixed(5);
-              showToast(`Đã lưu vị trí xe (${lat}, ${lng})`, 'emerald');
-            },
-            () => {
-              showToast('Vui lòng cấp quyền Vị trí cho Safari', 'amber');
-            },
-        // Tab 4: Kết nối Cloudflare Worker + Zrok & Thông tin xe
-        function readConnectionInputs() {
-          state.workerUrl = normalizeUrl(document.getElementById('input-worker-url').value);
-          state.zrokUrl = normalizeUrl(document.getElementById('input-zrok-url').value);
-          state.accessCode = document.getElementById('input-access-code').value.trim();
-          state.vehicleDeviceId = document.getElementById('input-device-id').value.trim() || 'byd-19921847';
-          state.endpoints = {
-            state: document.getElementById('ep-state').value.trim() || '/api/vehicle/state',
-            power: document.getElementById('ep-power').value.trim() || '/api/vehicle/power',
-            climate: document.getElementById('ep-climate').value.trim() || '/api/vehicle/climate',
-            windows: document.getElementById('ep-windows').value.trim() || '/api/vehicle/windows',
-            hazard: document.getElementById('ep-hazard').value.trim() || '/api/vehicle/hazard',
-            lock: document.getElementById('ep-lock').value.trim() || '/api/vehicle/lock'
-          };
-          document.getElementById('input-worker-url').value = state.workerUrl;
-          document.getElementById('input-zrok-url').value = state.zrokUrl;
-        }
-
-        document.getElementById('btn-save-connection').addEventListener('click', () => {
-          readConnectionInputs();
-          if (state.workerUrl && state.zrokUrl) {
-            state.mode = 'live';
-          }
-          saveState();
-          renderAllUI();
-          showToast('Đã lưu cấu hình Worker + Zrok vĩnh viễn!', 'emerald');
-          if (state.mode === 'live') syncVehicleStateFromCar();
-        });
-
-        document.getElementById('btn-test-ping').addEventListener('click', async () => {
-          readConnectionInputs();
-          saveState();
-          const badge = document.getElementById('ping-result-badge');
-
-          if (!state.workerUrl) {
-            showToast('Vui lòng nhập Cloudflare Worker URL', 'amber');
-            return;
-          }
-
-          badge.textContent = 'Bước 1/2: Ping Worker...';
-          badge.className = 'text-xs font-bold px-2.5 py-1 rounded-lg bg-cyan-500/15 text-cyan-300';
-          appendApiLog(`Kiểm tra Cloudflare Worker: ${state.workerUrl}/proxy-health`);
-
-          const start = performance.now();
-          try {
-            // Bước 1: Kiểm tra Cloudflare Worker
-            const healthRes = await fetch(`${state.workerUrl}/proxy-health`);
-            if (!healthRes.ok) throw new Error(`Worker HTTP ${healthRes.status}`);
-            appendApiLog('Bước 1 OK: Cloudflare Worker đang hoạt động', 'ok');
-
-            // Bước 2: Kiểm tra xuyên qua Zrok tới OverDrive trên xe
-            badge.textContent = 'Bước 2/2: Gọi xe qua Zrok...';
-            appendApiLog(`Đang kết nối tới xe: ${state.zrokUrl}`);
-
-            const carRes = await fetch(`${state.workerUrl}${state.endpoints.state}`, {
-              method: 'GET',
-              headers: {
-                'X-Target-Url': state.zrokUrl,
-                'X-Access-Code': state.accessCode,
-                'Authorization': `Bearer ${state.accessCode}`
-              }
-            });
-
-            const returnedCookie = carRes.headers.get('X-Overdrive-Cookie');
-            if (returnedCookie) {
-              state.sessionCookie = returnedCookie;
-              saveState();
-            }
-
-            const ms = Math.round(performance.now() - start);
-            if (carRes.ok) {
-              badge.textContent = `● Thông suốt (${ms}ms)`;
-              badge.className = 'text-xs font-bold px-2.5 py-1 rounded-lg bg-emerald-500/15 text-emerald-400';
-              appendApiLog(`Bước 2 OK: Đã kết nối xe BYD M6 (${ms}ms)`, 'ok');
-              showToast(`Kết nối xe thành công (${ms}ms)!`, 'emerald');
-            } else if (carRes.status === 401) {
-              await authenticateOverDriveSession(state.workerUrl, state.zrokUrl);
-              badge.textContent = `● Đã nối Zrok (401 -> Login)`;
-              badge.className = 'text-xs font-bold px-2.5 py-1 rounded-lg bg-amber-500/15 text-amber-400';
-              showToast('Đã thông Zrok, đang xác thực mã truy cập...', 'amber');
-            } else {
-              throw new Error(`OverDrive trả về HTTP ${carRes.status}`);
-            }
-          } catch (e) {
-            badge.textContent = '● Lỗi kết nối';
-            badge.className = 'text-xs font-bold px-2.5 py-1 rounded-lg bg-red-500/15 text-red-400';
-            appendApiLog(`Kiểm tra thất bại: ${e.message}`, 'err');
-            showToast(`Lỗi: ${e.message}`, 'red');
-          }
-        });
-
-        document.getElementById('btn-save-car-info').addEventListener('click', () => {
-          const name = document.getElementById('input-car-name').value.trim();
-          const plate = document.getElementById('input-car-plate').value.trim().toUpperCase();
-          if (name) state.carName = name;
-          if (plate) state.carPlate = plate;
-          saveState();
-          renderAllUI();
-          showToast('Đã cập nhật thông tin BYD M6', 'emerald');
-        });
-
-        // Điều hướng 4 Tab dưới đáy
-        document.querySelectorAll('.nav-tab-btn').forEach(btn => {
-          btn.addEventListener('click', () => switchTab(btn.getAttribute('data-tab')));
-        });
+    function switchTab(name) {
+      ['cockpit', 'phonekey', 'auto', 'conn'].forEach(t => {
+        document.getElementById('view-' + t).classList.toggle('hidden', t !== name);
+        const btn = document.getElementById('tab-' + t);
+        btn.className = t === name ? 'py-1 text-cyan-400 font-extrabold text-[11px]' : 'py-1 text-slate-400 font-semibold text-[11px]';
       });
-    })();
+    }
+
+    function copyText(txt) {
+      const ta = document.createElement('textarea');
+      ta.value = txt;
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand('copy');
+      document.body.removeChild(ta);
+      setStatus('Đã sao chép URL cho Phím tắt iPhone');
+    }
+
+    function renderUI() {
+      document.getElementById('badge-mode').textContent = app.mode === 'live' ? '● Xe thật' : '● Demo';
+      document.getElementById('btn-mode').textContent = app.mode === 'live' ? 'Live' : 'Demo';
+      document.getElementById('txt-soc').textContent = `${app.soc}%`;
+      document.getElementById('txt-range').textContent = `${app.rangeKm} km`;
+      document.getElementById('txt-odo').textContent = `ODO: ${app.odo.toLocaleString('vi-VN')} km • Pin Blade LFP`;
+
+      ['fl', 'fr', 'rl', 'rr'].forEach(k => {
+        document.getElementById('tyre-' + k).textContent = app.tyres[k];
+      });
+      const wMap = { fl: 'lf', fr: 'rf', rl: 'lr', rr: 'rr' };
+      ['fl', 'fr', 'rl', 'rr'].forEach(k => {
+        const v = app.win[wMap[k]] || 0;
+        const el = document.getElementById('win-' + k);
+        el.textContent = v > 0 ? `Kính: ${v}%` : 'Kính: 0%';
+        el.className = v > 0 ? 'font-extrabold text-cyan-400 mt-0.5' : 'font-extrabold text-emerald-400 mt-0.5';
+      });
+
+      const maxW = Math.max(app.win.lf, app.win.rf, app.win.lr, app.win.rr);
+      document.getElementById('txt-win-sum').textContent = maxW > 0 ? `4 Kính: Mở ${maxW}%` : '4 Kính: Kín 0%';
+      document.getElementById('lbl-win').textContent = maxW > 0 ? `4 Kính: Mở ${maxW}%` : '4 Kính: Kín 0%';
+
+      document.getElementById('badge-lock').textContent = app.locked ? '🔒 Đã khoá' : '🔓 Mở khoá';
+      document.getElementById('ico-lock').textContent = app.locked ? '🔒' : '🔓';
+      document.getElementById('lbl-lock').textContent = app.locked ? 'Đang khoá cửa' : 'Đang mở khoá';
+
+      document.getElementById('lbl-hazard').textContent = app.hazard ? 'Đèn Hazard: BẬT' : 'Đèn Hazard: Tắt';
+      const svgHaz = document.getElementById('svg-hazard');
+      if (app.hazard) { svgHaz.classList.remove('opacity-15'); svgHaz.classList.add('hazard-on'); }
+      else { svgHaz.classList.add('opacity-15'); svgHaz.classList.remove('hazard-on'); }
+
+      document.getElementById('lbl-ac').textContent = app.acOn ? 'Điều hoà: BẬT 22°C' : 'Điều hoà: Tắt';
+
+      document.getElementById('txt-device-key').textContent = app.deviceKey;
+      document.getElementById('btn-prox-toggle').textContent = app.proxOn ? 'Đang Bật' : 'Đang Tắt';
+      [10, 20, 30].forEach(r => {
+        document.getElementById('rad-' + r).className = app.radius === r
+          ? 'py-2 rounded-xl text-xs font-extrabold bg-cyan-500 text-slate-950'
+          : 'py-2 rounded-xl text-xs font-bold bg-white/10';
+      });
+    }
+
+    window.onload = function () {
+      loadApp();
+      wasInside = app.simDist <= app.radius;
+      document.getElementById('inp-worker').value = app.workerUrl;
+      document.getElementById('inp-zrok').value = app.zrokUrl;
+      document.getElementById('inp-code').value = app.accessCode;
+
+      const base = window.location.href.split('?')[0];
+      const list = [
+        { p: 'macro5m', t: 'Thoát nhiệt 5 phút' },
+        { p: 'hazard', t: 'Bật/Tắt Đèn Hazard' },
+        { p: 'unlock', t: 'Mở khoá cửa BYD M6' },
+        { p: 'lock', t: 'Khoá cửa & Đóng kính' }
+      ];
+      document.getElementById('shortcut-url-box').innerHTML = list.map(i => `
+        <div class="p-2.5 rounded-xl bg-black/50 border border-white/10 flex items-center justify-between gap-2">
+          <span class="text-xs font-bold truncate">${i.t}</span>
+          <button type="button" onclick="copyText('${base}?action=${i.p}')" class="px-2.5 py-1 rounded-lg text-xs font-extrabold bg-white/10 shrink-0">Sao chép</button>
+        </div>
+      `).join('');
+
+      renderUI();
+      if (app.mode === 'live') syncCarState();
+
+      const act = new URLSearchParams(window.location.search).get('action');
+      if (act === 'macro5m') startMacro5m(300);
+      else if (act === 'hazard') toggleHazard();
+      else if (act === 'unlock') sendLockCmd(false);
+      else if (act === 'lock') runSafeLeave();
+    };
   </script>
 </body>
 </html>
